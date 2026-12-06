@@ -1,0 +1,54 @@
+---
+interface Props {
+  label: string;
+  /** Renders a link when set, a plain tag otherwise. */
+  href?: string;
+  /** `side` is the filled olive pill for ongoing projects; `plain` is the cream sticker pill. */
+  variant?: 'plain' | 'side';
+}
+
+const { label, href, variant = 'plain' } = Astro.props;
+const isExternal = href ? /^https?:\/\//.test(href) : false;
+---
+
+{
+  href ? (
+    <a class:list={['pill', variant]} href={href} {...(isExternal ? { rel: 'noopener' } : {})}>
+      {label}
+      {isExternal && <span aria-hidden="true"> ↗</span>}
+    </a>
+  ) : (
+    <span class:list={['pill', variant]}>{label}</span>
+  )
+}
+
+<style>
+  .pill {
+    display: inline-block;
+    padding: 0.3rem 0.9rem;
+    border: var(--border);
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    text-decoration: none;
+  }
+
+  .side {
+    background: var(--heading);
+    border-color: var(--heading);
+    color: var(--bg);
+  }
+
+  a.pill {
+    box-shadow: var(--shadow);
+  }
+
+  a.pill:hover {
+    background: var(--highlight);
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+</style>

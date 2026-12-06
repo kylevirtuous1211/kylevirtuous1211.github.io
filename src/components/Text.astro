@@ -1,0 +1,39 @@
+---
+import { keepLastOneLetterWordWithPrevious, keepOneLetterWordsWithNext } from '../one-letter-words';
+import { hyphenatedWordsApart } from '../hyphenated-words';
+import { keepNumberedLabelsWhole } from '../numbered-labels';
+import { keepNumberRangesWhole } from '../number-ranges';
+import { keepShortParentheticalsWhole } from '../parentheticals';
+import { keepPageNamesWhole } from '../page-names';
+import { keepReadoutsWithScores } from '../readouts';
+
+// A project page's prose, link labels, and every caption: no line ends in a one-letter word ("striking a / pose") or
+// holds a text's one-letter last word alone ("strategy / A"), and none breaks inside a hyphenated word ("whole- /
+// object", "LERF- / OVS"), between a label and its number ("Eq. / 7") or a name and its version ("ScanNet / v2"),
+// inside a number range, a before-and-after pair, a score set against another, a count out of a total, or a dimension
+// pair ("levels 0 to / 9", "60.8 / → 62.1", "62.1 / against 60.8", "8 of / 10", "3 m by / 2 m"), between a score and
+// its readout ("62.1 / at top-3"), inside a short parenthetical ("(Gaussian, / pixel)"), or inside a name that reads as
+// one ("Central / Beacon", src/page-names.ts). The site guards sweep every caption for the first, every block of prose
+// and tile for the second, and every page's text for the rest, from 320 to 1440px.
+interface Props {
+  text: string;
+}
+
+const parts = hyphenatedWordsApart(
+  keepShortParentheticalsWhole(
+    keepLastOneLetterWordWithPrevious(
+      keepOneLetterWordsWithNext(
+        keepReadoutsWithScores(keepNumberRangesWhole(keepNumberedLabelsWhole(keepPageNamesWhole(Astro.props.text)))),
+      ),
+    ),
+  ),
+);
+---
+
+{parts.map((part, index) => (index % 2 === 1 ? <span class="no-break">{part}</span> : part))}
+
+<style>
+  .no-break {
+    white-space: nowrap;
+  }
+</style>

@@ -1,0 +1,26 @@
+---
+interface Props {
+  badge: string;
+}
+
+// A badge breaks only between its parts, at the middle dot, never inside one: a card once read "4th of 21, / solo".
+const parts = Astro.props.badge.split(' · ');
+---
+
+{
+  parts.map((part, index) => (
+    <>
+      <span class="part">
+        {part}
+        {index < parts.length - 1 && ' ·'}
+      </span>
+      {index < parts.length - 1 && ' '}
+    </>
+  ))
+}
+
+<style>
+  .part {
+    white-space: nowrap;
+  }
+</style>

@@ -1,0 +1,137 @@
+---
+import { Image } from 'astro:assets';
+import photo from '../assets/home/me-louvre-pyramid.jpg';
+---
+
+<section class="hero" aria-labelledby="hero-heading">
+  <div class="hero-text">
+    <h1 id="hero-heading">Hi! <span aria-hidden="true">👋</span><br />I'm Kyle.</h1>
+    <p class="tagline">
+      I turn a few photos into <span class="keep"><em>3D worlds</em> <span aria-hidden="true">🌍</span></span><br />
+      teach robots to <span class="keep"><em>see</em> <span aria-hidden="true">🤖👀</span></span><br />
+      and love building <span class="keep">projects with <em>friends</em> <span aria-hidden="true">🏆</span></span>
+    </p>
+  </div>
+  <div class="hero-art">
+    <span class="sun" aria-hidden="true"></span>
+    <span class="boomerang" aria-hidden="true"></span>
+    <Image
+      class="photo"
+      src={photo}
+      alt="Kyle looking up in front of the Louvre's glass pyramid."
+      widths={[300, 600]}
+      sizes="(min-width: 48rem) 18rem, 11rem"
+      loading="eager"
+      fetchpriority="high"
+    />
+  </div>
+</section>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.5rem 0 1rem;
+  }
+
+  h1 {
+    font-size: clamp(2.6rem, 1.6rem + 4.5vw, 4.75rem);
+    line-height: 1.02;
+    margin: 0 0 1rem;
+  }
+
+  .tagline {
+    margin: 0;
+    font-size: clamp(1.05rem, 0.9rem + 0.8vw, 1.45rem);
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  em {
+    color: var(--accent-text);
+    font-style: normal;
+  }
+
+  /* Each emoji stays on the line of the word before it instead of wrapping onto a line alone. */
+  .keep {
+    white-space: nowrap;
+  }
+
+  /* The sun sits behind the photo's top right, the boomerang under its bottom left. */
+  .hero-art {
+    position: relative;
+    isolation: isolate;
+    width: 11rem;
+    margin: 1rem 1.75rem 1.5rem 1rem;
+  }
+
+  .sun {
+    position: absolute;
+    top: -1.25rem;
+    right: -1.75rem;
+    width: 75%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--highlight);
+    z-index: -1;
+  }
+
+  .boomerang {
+    position: absolute;
+    bottom: -0.75rem;
+    left: -1.5rem;
+    width: 62%;
+    height: 22%;
+    border-radius: 999px 999px 0 999px;
+    background: var(--accent);
+    transform: rotate(-20deg);
+    z-index: -1;
+  }
+
+  .photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    border: 3px solid var(--ink);
+    border-radius: 999px 999px var(--radius) var(--radius);
+    box-shadow: var(--shadow-lg);
+    background: var(--card);
+  }
+
+  @media (min-width: 48rem) {
+    .hero {
+      gap: 2rem;
+      padding: 2rem 0 0;
+    }
+
+    .hero-art {
+      width: 18rem;
+      margin: 2rem 3rem 2.5rem 1rem;
+    }
+
+    .sun {
+      top: -2rem;
+      right: -3rem;
+    }
+
+    .boomerang {
+      left: -2.5rem;
+      bottom: -1.25rem;
+    }
+  }
+
+  @media (max-width: 30rem) {
+    .hero {
+      grid-template-columns: 1fr;
+    }
+
+    .hero-art {
+      width: 10rem;
+      margin: 1.5rem auto 1.25rem;
+    }
+  }
+</style>

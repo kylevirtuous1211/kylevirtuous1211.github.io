@@ -1,0 +1,5 @@
+# Every text file is LF in the index and in the working copy, whatever core.autocrlf says.
+* text=auto eol=lf
+
+# Diagrams are rendered with LF line endings on every platform; keep them byte for byte.
+src/assets/diagrams/*.svg -text

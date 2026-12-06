@@ -1,0 +1,418 @@
+# Asset manifest processed by `uv run --directory tools python -m sitetools.import_all`.
+# `src` is a local path or `gh:<owner>/<repo>@<ref>:<path>`; `dest` is relative to the repo root.
+# A local path is relative to the repo root, or starts with `~/` for a file in the home folder (Downloads, say):
+# never write it out in full, since this repo is public and an absolute path names the local user.
+# Prefer a full commit SHA as <ref>: it is fetched once and cached. A branch or tag is refetched on
+# every run, since it can move.
+# Images go to src/assets/<slug>/..., videos to public/media/<slug>/... (plus a .jpg poster).
+# An entry is skipped when all its outputs are newer than its source and neither its options nor the
+# sitetools code changed since the last build (recorded in tools/.cache/import_state.json).
+#
+# [[image]]     src, dest, optional max_width (default 1600), crop [left, top, right, bottom] in source pixels,
+#               flip ("horizontal" mirrors it back, for a selfie a phone's front camera saved mirrored), and
+#               blur [[left, top, right, bottom], ...], boxes blurred past recognition (a stranger's face), the blur
+#               fading in along each box's edge and nothing outside the boxes touched. In order: turned upright (EXIF
+#               rotation), flipped, blurred, cropped, scaled; crop and blur boxes are in source pixels of the flipped
+#               image, so they are measured on the picture as the page shows it.
+# [[video]]     src, dest, optional start_s, duration_s, max_width (1280), max_mb (10), poster_s (0.5, in the cut
+#               clip's own time, so 0 is the first frame it plays),
+#               boomerang (false; true plays the cut forward, then back, so a looping clip has no seam), and
+#               crop [left, top, right, bottom] in source pixels as a player shows the clip (a screen recording of a
+#               web player keeps the player and leaves out the page around it), applied before max_width
+# [[pdf_page]]  src, dest, optional page (0), dpi (200), clip [x0, y0, x1, y1] in PDF points, and blur as for an image,
+#               its boxes in pixels of the rendered output; written as a PNG or a JPEG, as dest's suffix says
+# [[cv]]        src, dest, optional pages [0, ...] (the 0-based pages to keep, every page by default),
+#               title (the PDF's title, which a browser's tab shows; the source's by default, and with a title
+#               the XMP packet, which keeps the old one as its dc:title, is dropped), and
+#               redact [[page, left, top, right, bottom], ...], areas blacked out with their text, covered line art,
+#               and image pixels deleted (a date of birth on a scanned certificate), the page 0-based in the
+#               source and the box in PDF points from its top left; the output is refused if an image under
+#               an area still holds more than one color there;
+#               phone numbers that sitetools.assets.phone_spans finds are redacted from the
+#               text, links, and metadata, and the Keywords metadata (Canva's design IDs) is emptied.
+#               Set SITETOOLS_PHONE_DIGITS to the real number (never commit it) to also refuse any
+#               output that still holds those digits in another format.
+# [[document]]  src, dest; a PDF copied unchanged (e.g. a factsheet to public/files/...), refused if it
+#               holds a phone number.
+# An entry with an option its table does not take (a misspelled `blur`, say) is refused before anything is imported. A
+# crop or blur box that is not four whole numbers, has no width or height, or reaches past the image (or a video's
+# frame) is refused when its entry is imported. A redact area that is not a page and four numbers, is empty, reaches
+# past its page, or is on a page left out is refused the same way. Each error names the entry by its table and its
+# dest.
+
+# All four pages (Kyle, 2026-11-20; page 1 alone from 2026-11-17). Page 3's two English test score reports each show
+# a date of birth and a registration number, which the four `redact` areas delete. The other people in the photos of
+# pages 2 to 4 (teammates, coworkers, event groups, officials) are kept as they are (Kyle, 2026-11-20).
+# The title, in place of Canva's design name, is a wording the agent proposed on 2026-11-17, which Kyle did not
+# object to.
+[[cv]]
+src = "~/Downloads/An_Kai_Chen_Resume_English.pdf"
+dest = "public/An_Kai_Chen_Resume.pdf"
+title = "An Kai Chen Resume"
+redact = [
+    [2, 76.8, 680.6, 98.9, 688.1],  # TOEFL ITP report: registration number
+    [2, 113.3, 680.6, 144.0, 688.1],  # TOEFL ITP report: date of birth
+    [2, 355.2, 673.4, 393.1, 681.1],  # TOEIC certificate: date of birth
+    [2, 354.7, 697.4, 389.3, 705.8],  # TOEIC certificate: registration number
+]
+
+# TwinWorld (ECCV 2026 TwinWorld Challenge), figures from the public repo.
+[[image]]
+src = "gh:kylevirtuous1211/ECCV-TwinWorld-challenge@b75243fc2be087a3b5c66dcf36f106a71b1af889:docs/pipeline.png"
+dest = "src/assets/twinworld/pipeline.png"
+
+[[image]]
+src = "gh:kylevirtuous1211/ECCV-TwinWorld-challenge@b75243fc2be087a3b5c66dcf36f106a71b1af889:docs/renders.png"
+dest = "src/assets/twinworld/renders.png"
+
+[[image]]
+src = "gh:kylevirtuous1211/ECCV-TwinWorld-challenge@b75243fc2be087a3b5c66dcf36f106a71b1af889:docs/semantic.png"
+dest = "src/assets/twinworld/semantic.png"
+
+[[image]]
+src = "gh:kylevirtuous1211/ECCV-TwinWorld-challenge@b75243fc2be087a3b5c66dcf36f106a71b1af889:docs/sweep.png"
+dest = "src/assets/twinworld/sweep.png"
+
+[[image]]
+src = "gh:kylevirtuous1211/ECCV-TwinWorld-challenge@b75243fc2be087a3b5c66dcf36f106a71b1af889:docs/volume.png"
+dest = "src/assets/twinworld/volume.png"
+
+# The final-phase leaderboard screenshot on CV page 2. The clip is the screenshot's own bounding box
+# (inset half a point), far below the page-1 header that holds the phone number. 150 dpi is about the
+# embedded image's native resolution; more would only upscale it.
+[[pdf_page]]
+src = "~/Downloads/An_Kai_Chen_Resume_English.pdf"
+dest = "src/assets/twinworld/leaderboard.png"
+page = 1
+dpi = 150
+clip = [338.5, 590.5, 583.5, 746.5]
+
+[[document]]
+src = "~/Downloads/twinworld_factsheet_kylechen1211.pdf"
+dest = "public/files/twinworld-factsheet.pdf"
+
+# Homepage photos, metadata stripped on import. Never import a photo of anyone who has not agreed to be published,
+# unless they cannot be identified in it (cropped out, blurred, or too small).
+# The crêpe photo is from the brainstorm folder: .superpowers/ is gitignored, so its source exists only on Kyle's
+# machine, and the committed output is the source of truth.
+[[image]]
+src = ".superpowers/brainstorm/43742-1794368617/content/me-crepe.jpg"
+dest = "src/assets/home/me-crepe.jpg"
+
+# The hero's photo, Kyle's pick of 2026-11-19: Kyle looking up in front of the Louvre's glass pyramid. The crop is
+# 3:4, like the hero's arch: it keeps the pyramid's apex, room on the left for Kyle's upward gaze, and Kyle's whole head
+# clear of the arch's round top, and leaves out a cut-off passer-by at the left edge and more of the crowd on the right.
+# 1050 px wide, as the other home photos are. The crowd at the barriers behind Kyle cannot be cropped out without
+# cutting into Kyle, so each `blur` box covers the heads of strangers whose faces show, frontal, three-quarter, or in
+# profile, measured on the source at full size: 20 faces in 12 boxes, about 10 to 33 px tall in this file. The heads
+# left as they are show only their backs, and no box touches Kyle.
+[[image]]
+src = "~/Downloads/eurobot-photos/Paris pictures/1779410766028.jpg"
+dest = "src/assets/home/me-louvre-pyramid.jpg"
+crop = [150, 100, 1650, 2100]
+max_width = 1050
+blur = [
+  [228, 1108, 275, 1151],  # a woman facing the camera and a partly hidden face beside her, left of the yellow jacket
+  [266, 1119, 311, 1172],  # a woman in a yellow jacket, smiling at the camera
+  [282, 1100, 345, 1150],  # three men facing the camera behind her, one bearded
+  [408, 1108, 452, 1161],  # two faces beside the person in a navy hood
+  [499, 1116, 533, 1154],  # a man in a cap walking past, in profile
+  [1205, 1160, 1278, 1258],  # the woman in a pink beanie and glasses, just right of Kyle's neck
+  [1260, 1128, 1300, 1178],  # a man behind her in profile, and the gray hair of the person beside him
+  [1344, 1110, 1400, 1180],  # a person holding a phone with a red case, and a man in a gray hood in profile
+  [1405, 1105, 1460, 1173],  # a man with glasses looking up
+  [1438, 1110, 1478, 1155],  # two partly hidden faces behind him
+  [1535, 1125, 1590, 1186],  # a woman in sunglasses holding a phone
+  [1558, 1124, 1626, 1190],  # a smiling woman and two partly hidden faces beside and below her
+]
+
+# Kyle's Pantheon selfie, Kyle's pick of 2026-11-17. The crop is 3:4, like the photo's polaroid: it leaves out two
+# passers-by walking just behind Kyle's shoulder, whose faces are clear, and keeps the "Aux grands hommes" inscription.
+# 1050 px wide, as the other two home photos are. The page's srcset tops out at 800 px, but its src fallback and this
+# file are 1050 px, where the two people far behind Kyle on the right, motion-blurred, have faces about 20 px tall that
+# cannot be identified; at the default 1600 px they would be about 30 px.
+[[image]]
+src = "~/Downloads/eurobot-photos/Paris pictures/1784352199946.JPG"
+dest = "src/assets/home/me-pantheon.jpg"
+crop = [1608, 1058, 4176, 4482]
+max_width = 1050
+
+# The home page's photo reel, Kyle's pick of 2026-12-05: eleven photos from the supplementary pages of the CV (pages 2 to
+# 4, 0-based 1 to 3, all published in public/An_Kai_Chen_Resume.pdf), in the order the reel shows them. Each clip is the photo's own bounding box inset by
+# 0.7 point, so no page shows at an edge, unless its comment says what more it leaves out; each dpi is the embedded
+# image's native resolution, rounded, as for the leaderboard above. The other people in these photos are kept as they
+# are, as in the CV (Kyle, 2026-11-20): Kyle picked these for the home page after being told who is in them.
+
+[[pdf_page]]
+src = "~/Downloads/An_Kai_Chen_Resume_English.pdf"
+dest = "src/assets/home/reel/iypt-team.jpg"
+page = 3
+dpi = 136
+clip = [36.7, 118.7, 300.7, 272.6]
+
+[[pdf_page]]
+src = "~/Downloads/An_Kai_Chen_Resume_English.pdf"
+dest = "src/assets/home/reel/campus-tour.jpg"
+page = 3
+dpi = 150
+clip = [329.2, 536.8, 584.2, 676.5]
+
+# The photo only, under the event poster's title.
+[[pdf_page]]
+src = "~/Downloads/An_Kai_Chen_Resume_English.pdf"
+dest = "src/assets/home/reel/spanish-festival.jpg"
+page = 3
+dpi = 141
+clip = [180.8, 569.3, 310.2, 667.6]
+
+# The photo only, right of the poster's text, left of an Instagram arrow, and above two footprints drawn on the poster.
+[[pdf_page]]
+src = "~/Downloads/An_Kai_Chen_Resume_English.pdf"
+dest = "src/assets/home/reel/walking-with-mazu.jpg"
+page = 3
+dpi = 150
+clip = [92.0, 706.6, 159.2, 797.8]
+
+# The group photo at the top of the post only: the text under it names the organizers, and the clip ends above the
+# tallest strokes of the post's script title, which reach about 4 points up into the photo.
+[[pdf_page]]
+src = "~/Downloads/An_Kai_Chen_Resume_English.pdf"
+dest = "src/assets/home/reel/irish-dance.jpg"
+page = 3
+dpi = 140
+clip = [22.7, 536.6, 161.6, 580.5]
+
+[[pdf_page]]
+src = "~/Downloads/An_Kai_Chen_Resume_English.pdf"
+dest = "src/assets/home/reel/aaai-flag.jpg"
+page = 1
+dpi = 125
+clip = [236.0, 130.2, 560.3, 270.3]
+
+[[pdf_page]]
+src = "~/Downloads/An_Kai_Chen_Resume_English.pdf"
+dest = "src/assets/home/reel/aaai-talk.jpg"
+page = 1
+dpi = 142
+clip = [54.1, 356.6, 231.0, 499.1]
+
+[[pdf_page]]
+src = "~/Downloads/An_Kai_Chen_Resume_English.pdf"
+dest = "src/assets/home/reel/eurobot-team.jpg"
+page = 2
+dpi = 135
+clip = [187.4, 113.1, 432.9, 315.0]
+
+[[pdf_page]]
+src = "~/Downloads/An_Kai_Chen_Resume_English.pdf"
+dest = "src/assets/home/reel/meichu-stage.jpg"
+page = 2
+dpi = 150
+clip = [318.8, 362.7, 559.8, 533.7]
+
+[[pdf_page]]
+src = "~/Downloads/An_Kai_Chen_Resume_English.pdf"
+dest = "src/assets/home/reel/meichu-selfie.jpg"
+page = 2
+dpi = 150
+clip = [38.8, 362.9, 313.6, 533.6]
+
+# The projected slide in the DALABx photo shows no legible text at the CV's size, but the reel shows it larger, so
+# its text, graphic, icons, and logo are blurred; every box is measured on the rendered output. A box's blur reaches
+# about a quarter of its longer side, so the slide's text is cut into short boxes that overlap by twice their fade-in
+# ring: one long box pulled the wall above into the slide as a gray bar. The two logo boxes reach a few pixels into
+# the edge of two heads, inside their fade-in ring, and change no face.
+[[pdf_page]]
+src = "~/Downloads/An_Kai_Chen_Resume_English.pdf"
+dest = "src/assets/home/reel/dalabx-team.jpg"
+page = 3
+dpi = 146
+clip = [42.0, 320.9, 331.7, 488.2]
+blur = [
+  [120, 12, 178, 58],  # the line drawing at the slide's top left
+  [194, 15, 238, 37],  # the slide's title line, in four overlapping pieces
+  [230, 15, 274, 37],
+  [266, 15, 310, 37],
+  [302, 15, 350, 37],
+  [402, 15, 446, 42],  # the icons at the slide's top right
+  [254, 56, 314, 80],  # the logo's frame and its "+", above the two heads beside it
+  [258, 66, 300, 110],  # the logo's letter, between those heads
+]
+
+# Meichu (Meichu Hackathon 2025). The replay video is made by tools/repro/meichu_replay.py (see
+# tools/repro/README.md) into tools/.cache/repro/, which is gitignored: the committed outputs are the
+# source of truth. Its poster is the end of the first trip's hold (draw 3.5 s + part of the 1.5 s hold).
+[[video]]
+src = "tools/.cache/repro/meichu/meichu-replay.mp4"
+dest = "public/media/meichu/replay.mp4"
+poster_s = 4.5
+
+# Two heatmaps the repo's own anomaly_visualization.py drew during the hackathon: a walk the team
+# recorded on a phone, and an ordinary GeoLife commute. Each crop is the plot's own bounding box plus
+# 16 px; matplotlib had left a wide white margin around it. The phone walk's crop starts just below its
+# title (a raw filename the colorbar cuts off) and so leaves out the colorbar, which spans the title band;
+# its caption says what the colors mean instead.
+[[image]]
+src = "gh:kylevirtuous1211/Meichu_Hackathon_Dementia_anomaly_pattern_analysis@d3d66408c53fbbed2f7ae67ee17de081d482836f:plots/anomaly_heatmaps/processed_testing_anomalous_trajectory_20250920-185130_heatmap.png"
+dest = "src/assets/meichu/heatmap-phone.png"
+crop = [55, 334, 910, 731]
+
+[[image]]
+src = "gh:kylevirtuous1211/Meichu_Hackathon_Dementia_anomaly_pattern_analysis@d3d66408c53fbbed2f7ae67ee17de081d482836f:plots/anomaly_heatmaps/001_20081111234235_heatmap.png"
+dest = "src/assets/meichu/heatmap-geolife.png"
+crop = [347, 82, 1054, 949]
+
+# Butterfly (2025 AAAI NSF HDR Hackathon). The prediction grid is made by tools/repro/butterfly_predict.py
+# (see tools/repro/README.md) into the gitignored tools/.cache/repro/.
+[[image]]
+src = "tools/.cache/repro/butterfly/butterfly-predictions.png"
+dest = "src/assets/butterfly/predictions.png"
+
+# NCHC 3D Gaussian splatting. Every NCHC candidate is reviewed in full before import (see REVIEW.md): only public
+# benchmark scenes (the four LERF-OVS scenes, or Mip-NeRF 360's) may show, never an NCHC scene, and never a ScanNet++
+# render, whose license forbids redistribution; charts and diagrams of numbers are fine.
+# The EG-PairGS pipeline figure is a vector schematic with a few pictures of the public Mip-NeRF 360 garden run; its
+# source and rebuild steps are in ~/pairgs-garden/figure-schematic (README.md there). It renders 1740 px wide, twice
+# the page column, and imports at the site's 1600.
+[[image]]
+src = "~/pairgs-garden/figure-schematic/figure.png"
+dest = "src/assets/nchc-3dgs/egpairgs.png"
+
+# Fig. 1 of the NCHC poster: EG-PairGS on the four LERF-OVS scenes. The clip is the embedded image's own
+# bounding box (inset half a point); 115 dpi renders it just under 1600 px, near its native 1710 px.
+[[pdf_page]]
+src = "~/Downloads/NCHC 海報.pdf"
+dest = "src/assets/nchc-3dgs/lerf-ovs-results.png"
+dpi = 115
+clip = [16.5, 460.9, 1009.2, 956.4]
+
+# The home page's NCHC card (Kyle's pick of 2026-12-05, in place of the teatime "stuffed bear" crop): the first column
+# of the pipeline figure above, the garden view, its whole-level and its part-level SAM masks in three slanted slices,
+# redrawn at the card's 16:9 with the labels in pills big enough to read on a card. Its source is card.py in
+# ~/pairgs-garden/figure-schematic; it renders 960 px wide, twice the 480 px it is drawn at.
+[[image]]
+src = "~/pairgs-garden/figure-schematic/card.png"
+dest = "src/assets/nchc-3dgs/garden-sam-card.png"
+
+# The NCHC page's teaser (Kyle's request of 2026-11-23: the demo video first, before the architecture): Kyle's own
+# recording of the EG-PairGS viewer on the public Mip-NeRF 360 garden (2026-11-19), edited in this session. The edit cut
+# a popup menu, a stray scroll-wheel view change, and the closing table click; cropped the browser's tabs and bookmarks
+# away; froze the first frame for a title card; and burned in English captions. Silent, 70.85 s, 1920x868 at 60 fps.
+# The poster is the title card.
+[[video]]
+src = "~/Downloads/2026-11-19 22-32-25 edited.mp4"
+dest = "public/media/nchc-3dgs/garden-demo.mp4"
+poster_s = 1.5
+
+# Eurobot 2026: slides from the camera team's deck (2026發表會_相機組.pptx) and the Drive `Robot pics`, both
+# exported to the brainstorm folder. Kyle's competition photos and clip follow the robot photos.
+[[image]]
+src = ".superpowers/brainstorm/43742-1794368617/content/eb-flow-onboard.jpg"
+dest = "src/assets/eurobot/flow-onboard.jpg"
+
+[[image]]
+src = ".superpowers/brainstorm/43742-1794368617/content/eb-pnp.jpg"
+dest = "src/assets/eurobot/pnp.jpg"
+
+[[image]]
+src = ".superpowers/brainstorm/43742-1794368617/content/eb-docking.jpg"
+dest = "src/assets/eurobot/docking.jpg"
+
+[[image]]
+src = ".superpowers/brainstorm/43742-1794368617/content/eb-flow-beacon.jpg"
+dest = "src/assets/eurobot/flow-beacon.jpg"
+
+[[image]]
+src = ".superpowers/brainstorm/43742-1794368617/content/eb-robot-black-2.jpg"
+dest = "src/assets/eurobot/robot-black-2.jpg"
+
+[[image]]
+src = ".superpowers/brainstorm/43742-1794368617/content/eb-robot-black-1.jpg"
+dest = "src/assets/eurobot/robot-black-1.jpg"
+
+[[image]]
+src = ".superpowers/brainstorm/43742-1794368617/content/eb-robot-white-2.jpg"
+dest = "src/assets/eurobot/robot-white-2.jpg"
+
+[[image]]
+src = ".superpowers/brainstorm/43742-1794368617/content/eb-robot-white-1.jpg"
+dest = "src/assets/eurobot/robot-white-1.jpg"
+
+# Kyle's picks of 2026-11-17 from the photos Kyle downloaded: the page's "at the competition" photos. Each source is a
+# full-size camera or phone file, and each output keeps none of its metadata.
+#
+# The group photo of several teams and their flags, Kyle in the front: a camera's 6000x4000 MPO, with a second
+# (preview) image and EXIF, maker notes, and XMP, imported as one JPEG frame. The crop leaves out the tent's empty
+# ceiling above the raised hands and flags, so the people show larger on the page.
+[[image]]
+src = "~/Downloads/eurobot-photos/eurobot-team-pictures/DSC07793.JPG"
+dest = "src/assets/eurobot/team-photo.jpg"
+crop = [0, 700, 6000, 4000]
+
+# Kyle's selfie with a member of another team. The phone's front camera saved it mirrored, so `flip` turns it back
+# and the shirt's text reads as written. Behind them on the right, five people who did not pose stand or sit out of
+# focus: each `blur` box covers one's head, measured on the flipped source at full size, and no box touches Kyle or the
+# friend (the first ends where the friend's hair does). 1050 px wide, as the home page's selfies are: the gallery's pair
+# shows it about 280 px wide, below 48rem the gallery stacks it at the full column width, up to about 680 px, and the
+# lightbox opens it at 1050 px.
+[[image]]
+src = "~/Downloads/eurobot-photos/Eurobot pictures/1784351994392.jpg"
+dest = "src/assets/eurobot/new-friend-selfie.jpg"
+max_width = 1050
+flip = "horizontal"
+blur = [
+  [3425, 900, 3530, 1185],  # a partial profile, right against the friend's head
+  [3435, 780, 3612, 1030],  # a bearded person in a red shirt, in three-quarter view
+  [3598, 815, 3775, 1070],  # a person with glasses and a beard, in a black jacket
+  [3775, 770, 4000, 1020],  # a person in a black hoodie, turned away
+  [4135, 1095, 4320, 1320],  # a person seated in a red shirt, with glasses
+]
+
+# Robots lined up on two game tables, a wide shot as a messaging app sent it (1600x900). The crop keeps the robots and
+# the tables and cuts out the large, close faces at the edges: the heads at the bottom left and the people along the
+# right edge.
+[[image]]
+src = "~/Downloads/eurobot-photos/Eurobot pictures/IMG-20260516-WA0003.jpg"
+dest = "src/assets/eurobot/pit-robots.jpg"
+crop = [400, 390, 1290, 720]
+
+# The Eurobot 2026 final, from Planete Sciences' live stream, which Kyle screen-recorded from YouTube on 2026-12-04
+# (1280x720, 2:14, no sound). `crop` keeps the inside of the player and leaves out the page around it: YouTube's header
+# with Kyle's account picture, the live chat replay with other viewers' names, and the recorder's toolbar, whose top
+# edge crosses the player's bottom left at y 593 to 596. The player's corners are rounded, so the crop starts 4 px in
+# from its left (18), top (125), and right (874) edges. The cut runs from just before the 100-second match clock starts
+# (1:40 at 27 s) to one second after it reads 0:00 (127 s); the audience before the match and the flags after it are
+# left out. The poster is the table at 1:27 on the match clock, both robots in view and no faces.
+[[video]]
+src = "~/Downloads/(1187) Eurobot 2026 - Finale - YouTube.mp4"
+dest = "public/media/eurobot/final.mp4"
+crop = [22, 129, 870, 591]
+start_s = 26
+duration_s = 102
+poster_s = 14
+
+# REMAIN's method figure, the paper's own figure (an original, so it is used as it is). Its video frames come from the
+# TeleEgo benchmark, whose data is for research use only and shows real people at a dinner table, so
+# tools/repro/remain_figure.py (see tools/repro/README.md) renders the figure's PDF with every frame blurred to its
+# exact bounds into the gitignored tools/.cache/repro/; a `blur` box here would fade in at its edge and leave each
+# frame's border sharp. The figure's text, including the benchmark question it quotes, stays as it is.
+[[image]]
+src = "tools/.cache/repro/remain/pipeline.png"
+dest = "src/assets/remain/pipeline.png"
+
+# REMAIN's accuracy outside the window against total write cost, the paper's own plot: no video frames.
+[[pdf_page]]
+src = "~/Downloads/remain-figures/remain-accuracy-vs-write.pdf"
+dest = "src/assets/remain/accuracy-vs-write.png"
+dpi = 400
+
+# FIAS: the team report's Grad-CAM frame of a push-up, which shows Kyle alone (Kyle confirmed on 2026-12-04), from
+# page 6 of the report at its own resolution (927x710 drawn 236 pt wide). The clip keeps the whole exerciser and leaves
+# out the shoes and equipment along the frame's top. Never the report's Figure 1: its input-video panel shows a
+# classmate. The FIAS architecture figure draws this file in its Grad-CAM column, and the FIAS card shows it.
+[[pdf_page]]
+src = "~/Downloads/CVLAB_FIAS_Project_Report.pdf"
+dest = "src/assets/fias/gradcam.jpg"
+page = 5
+dpi = 282
+clip = [52.66, 405.33, 284.07, 535.3]

@@ -1,0 +1,130 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import BadgeText from './BadgeText.astro';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+
+const { project } = Astro.props;
+const { data } = project;
+---
+
+<li class="card" data-project-card>
+  <a href={`/projects/${project.id}/`}>
+    <span class:list={['thumb', { contain: data.thumbnailFit === 'contain' }]}>
+      <Image
+        src={data.thumbnail}
+        alt={data.thumbnailAlt}
+        widths={[400, 800]}
+        sizes="(min-width: 60rem) 19rem, (min-width: 36rem) 45vw, calc(100vw - 2.5rem)"
+      />
+      <span class="emoji" aria-hidden="true">{data.emoji}</span>
+    </span>
+    <span class="text">
+      <span class="card-title">{data.cardTitle}</span>
+      <span class="badge"><BadgeText badge={data.badge} /></span>
+    </span>
+  </a>
+</li>
+
+<style>
+  /* Each card spans three rows of the grid, its thumbnail's, its title's, and its badge's, which it shares with the cards
+     beside it: a title on two lines makes the title row taller for the whole row, so every badge in it starts at the
+     same height, and a row of one-line titles keeps no empty line. */
+  .card {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+  }
+
+  .card a {
+    grid-row: span 3;
+    display: grid;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+    padding: 0.6rem;
+    border: var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+    box-shadow: var(--shadow);
+    color: var(--ink);
+    text-decoration: none;
+    transition:
+      transform 120ms ease,
+      box-shadow 120ms ease;
+  }
+
+  /* The sticker lifts toward the reader; its hard shadow grows to match. */
+  .card a:hover,
+  .card a:focus-visible {
+    transform: translate(-2px, -2px);
+    box-shadow: 5px 5px 0 var(--ink);
+  }
+
+  .thumb {
+    --emoji-size: 2.3rem;
+    --emoji-inset: 0.4rem;
+    position: relative;
+    display: block;
+    aspect-ratio: 16 / 9;
+    border: var(--border);
+    border-radius: calc(var(--radius) - 3px);
+    overflow: hidden;
+    background: var(--heading);
+  }
+
+  .thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* A figure on white: the letterbox bands match its own background. */
+  .thumb.contain {
+    background: #fff;
+  }
+
+  /* The figure shows whole and as large as the card allows. The emoji may cover a corner of it: that costs less
+     than shrinking the whole figure to clear it. Top-aligned, so any white left over sits under the emoji. */
+  .thumb.contain img {
+    object-fit: contain;
+    object-position: top;
+  }
+
+  .emoji {
+    position: absolute;
+    left: var(--emoji-inset);
+    bottom: var(--emoji-inset);
+    display: grid;
+    place-items: center;
+    width: var(--emoji-size);
+    height: var(--emoji-size);
+    border: var(--border);
+    border-radius: 50%;
+    background: var(--bg);
+    font-size: 1.2rem;
+    line-height: 1;
+  }
+
+  .text {
+    display: contents;
+  }
+
+  .card-title {
+    padding: 0.65rem 0.2rem 0;
+    font: 700 1.15rem/1.25 var(--font-display);
+    color: var(--heading);
+    text-wrap: balance;
+  }
+
+  /* Ink, not the accent orange: --accent on --card is 3.87:1, below WCAG AA's 4.5:1 for text this small. */
+  .badge {
+    padding: 0.2rem 0.2rem 0.15rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+</style>

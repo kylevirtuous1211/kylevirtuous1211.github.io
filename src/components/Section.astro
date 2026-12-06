@@ -1,0 +1,43 @@
+---
+interface Props {
+  id: string;
+  /** The heading text, emoji first, e.g. "🤔 The problem". */
+  title: string;
+}
+
+const { id, title } = Astro.props;
+---
+
+<section id={id} aria-labelledby={`${id}-heading`}>
+  <h2 id={`${id}-heading`}>{title}</h2>
+  <slot />
+</section>
+
+<style>
+  section {
+    margin-top: 1.25rem;
+    padding: 1.1rem 1.25rem 1.25rem;
+    border: var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+    box-shadow: var(--shadow);
+    /* Keep a deep-linked section clear of the top edge. */
+    scroll-margin-top: 1rem;
+  }
+
+  h2 {
+    font-size: 1.35rem;
+    margin-bottom: 0.75rem;
+  }
+
+  @media (min-width: 48rem) {
+    section {
+      padding: 1.35rem 1.6rem 1.6rem;
+      box-shadow: var(--shadow-lg);
+    }
+
+    h2 {
+      font-size: 1.55rem;
+    }
+  }
+</style>

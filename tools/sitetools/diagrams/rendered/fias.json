@@ -1,0 +1,10 @@
+{
+  "svg": "a554a3a7f4ec909d3a15835516471225baa8f8ddb6b3fff2db74d89e9fe73a2b",
+  "png": "d22e4d89febb4b6bac98a7944355425cdc0e7b40e55c732f97a2315ac084a990",
+  "width": 870,
+  "height": 290,
+  "scale": 1.839080459770115,
+  "pictures": {
+    "src/assets/fias/gradcam.jpg": "efac301fe443bc12fd4dae4554b03568f3d8cf2db578d3a4ec0c2a5bd0f754c0"
+  }
+}
