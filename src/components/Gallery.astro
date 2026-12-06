@@ -1,0 +1,121 @@
+---
+import type { ImageMetadata } from 'astro';
+import Figure from './Figure.astro';
+
+interface Photo {
+  image: ImageMetadata;
+  alt: string;
+  caption: string;
+}
+
+interface Props {
+  title: string;
+  photos: Photo[];
+}
+
+const { title, photos } = Astro.props;
+const aspectRatio = (photo: Photo) => photo.image.width / photo.image.height;
+// Two photos to a row and an odd last one on a row of its own. From 48rem up, each photo in a pair is as wide as its
+// share of the pair's aspect ratios (styled below), so both are the same height and their captions start on one line.
+const rows: Photo[][] = [];
+for (let index = 0; index < photos.length; index += 2) {
+  rows.push(photos.slice(index, index + 2));
+}
+const rowRatio = (row: Photo[]) => row.reduce((total, photo) => total + aspectRatio(photo), 0);
+// What the browser needs to pick a copy for a photo in a pair: its share of the column, which is 54rem wide from 60rem
+// up, and 100vw less the page's and the section's padding below that. On a phone the photos stack, the column wide.
+const sizesInPair = (photo: Photo, row: Photo[]) => {
+  const share = aspectRatio(photo) / rowRatio(row);
+  return `(min-width: 60rem) ${(54 * share).toFixed(1)}rem, (min-width: 48rem) calc(${share.toFixed(3)} * (100vw - 6rem)), calc(100vw - 5rem)`;
+};
+// Every row has the same edges, so one cap holds them all, not each photo its own (Figure.astro), which once left the
+// group photo, capped alone, 23px in from the pair above it at 1280x600. The rows are as wide as the column, but never
+// so wide that a photo grows taller than 75vh, as a figure never does, or wider than its source: at one height h, a row
+// is h times the sum of its photos' aspect ratios wide, plus the gap between a pair. On a phone each photo is a row.
+// So the row whose 75vh cap is narrowest sets every row's width: a portrait photo anywhere would narrow them all.
+const pairGapRem = 1;
+const rowsWidth = (layoutRows: Photo[][]) => {
+  const caps = layoutRows.flatMap(row => {
+    const gap = row.length > 1 ? ` + ${pairGapRem * (row.length - 1)}rem` : '';
+    const sourceHeight = Math.min(...row.map(photo => photo.image.height));
+    return [`75vh * ${rowRatio(row).toFixed(4)}${gap}`, `${(sourceHeight * rowRatio(row)).toFixed(1)}px${gap}`];
+  });
+  return `min(100%, ${caps.join(', ')})`;
+};
+const style = [
+  `--stacked-width: ${rowsWidth(photos.map(photo => [photo]))}`,
+  `--paired-width: ${rowsWidth(rows)}`,
+  `--pair-gap: ${pairGapRem}rem`,
+].join('; ');
+---
+
+<div class="gallery" style={style}>
+  <h3>{title}</h3>
+  {
+    rows.map(row => (
+      <div class="gallery-row">
+        {row.map(photo => (
+          <div class="gallery-cell" style={`--aspect-ratio: ${aspectRatio(photo)}`}>
+            <Figure
+              image={photo.image}
+              alt={photo.alt}
+              caption={photo.caption}
+              provenance="original"
+              lightboxView="fit"
+              sizes={row.length === 2 ? sizesInPair(photo, row) : undefined}
+            />
+          </div>
+        ))}
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .gallery {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .gallery h3 {
+    font-size: 1.2rem;
+    margin: 0;
+  }
+
+  /* Captions under photos as narrow as a third of the column break into even lines, never leaving one word behind
+     ("from another / team."). */
+  .gallery :global(figcaption) {
+    text-wrap: balance;
+  }
+
+  /* Every row as wide as the cap above allows, centered: the heading stays on the column's left edge, as a section's
+     heading does over a capped figure. */
+  .gallery-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    width: var(--stacked-width);
+    margin-inline: auto;
+  }
+
+  /* A photo fills its cell: the rows' width already keeps it within 75vh and its source width. */
+  .gallery-cell :global(.figure) {
+    width: 100%;
+  }
+
+  /* A pair shares one row: flex-grow in proportion to each photo's aspect ratio, from a basis of 0, makes the widths
+     proportional to the ratios, so the two photos are the same height. */
+  @media (min-width: 48rem) {
+    .gallery-row {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--pair-gap);
+      width: var(--paired-width);
+    }
+
+    .gallery-cell {
+      flex: var(--aspect-ratio) 1 0;
+      min-width: 0;
+    }
+  }
+</style>

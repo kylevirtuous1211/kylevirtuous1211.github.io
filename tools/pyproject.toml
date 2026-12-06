@@ -1,0 +1,23 @@
+[project]
+name = "sitetools"
+version = "0.1.0"
+description = "Asset pipeline and diagram tools for the personal site"
+requires-python = ">=3.12"
+dependencies = [
+    "pillow",
+    "pymupdf",
+    "matplotlib",
+    "imageio-ffmpeg",
+]
+
+[dependency-groups]
+dev = ["pytest"]
+
+[tool.uv]
+# Not built or installed: `sitetools` is imported from this directory, so no build backend is needed.
+# Run it with `uv run --directory tools python -m sitetools.import_all`.
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

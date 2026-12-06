@@ -1,0 +1,16 @@
+.superpowers/
+node_modules/
+/dist/
+.astro/
+.venv/
+__pycache__/
+test-results/
+playwright-report/
+*.log
+.env
+.env.production
+.DS_Store
+.idea/
+.pytest_cache/
+tools/.cache/
+docs/superpowers/

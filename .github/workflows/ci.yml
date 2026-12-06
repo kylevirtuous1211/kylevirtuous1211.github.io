@@ -1,0 +1,79 @@
+name: CI
+
+# A pull request runs the checks here. A push to main runs them through deploy.yml, which calls this workflow and
+# deploys only once both jobs pass, so no push runs them twice. A pull request from a fork gets no secrets, so its run
+# fails on the missing private words, by design.
+on:
+  pull_request:
+  workflow_call:
+    secrets:
+      SITE_PRIVATE_WORDS:
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm check
+
+      - run: pnpm exec playwright install --with-deps chromium
+
+      - run: pnpm test
+        env:
+          # The private words the dist guards search dist/ for, kept out of this public repo. Required here,
+          # so a missing secret fails the run instead of skipping the guard.
+          SITE_PRIVATE_WORDS: ${{ secrets.SITE_PRIVATE_WORDS }}
+          SITE_REQUIRE_PRIVATE_WORDS: "1"
+
+      # No Playwright report or trace is uploaded: in a public repo anyone signed in can download a run's artifacts,
+      # and a failed test's trace holds the full DOM of every page it opened, so a private-word failure would publish
+      # the very word the guards print only by its number. The log names every failure; reproduce one locally.
+
+  tools:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v10.3.3
+
+      # Fails on a home folder path, an em dash, a phone number, an address other than the public one, or a private
+      # word in any file this repo publishes, and, since SITE_PUBLIC_REPO marks this as the public repo, on any file
+      # under docs/superpowers/ and any asset still pending review in tools/assets/REVIEW.md
+      # (tools/sitetools/tree_guard.py). Pytest runs it too; this step names it.
+      - run: uv run --locked --directory tools python -m sitetools.tree_guard
+        env:
+          SITE_PRIVATE_WORDS: ${{ secrets.SITE_PRIVATE_WORDS }}
+          SITE_REQUIRE_PRIVATE_WORDS: "1"
+          SITE_PUBLIC_REPO: "1"
+
+      # Among its checks, tools/tests/test_published_media.py fails on any image, video, PDF, or other binary file
+      # under src/ or public/ that the asset pipeline did not make, and on any file in the repo that carries EXIF, XMP,
+      # a GPS location, or an author, or that is binary of a kind it cannot read; it knows each file by its bytes.
+      # -rs prints why each skipped test skipped, such as the wafer figure's check, whose sources are private.
+      # It runs even when the tree guard step failed: that step fails by design while an asset is pending review,
+      # and the suite's own failures must still show. The job fails either way.
+      - if: ${{ !cancelled() }}
+        run: uv run --locked --project tools pytest tools/tests -v -rs
+        env:
+          # Lets the fetch_source test call the real GitHub API; without it the test would fail, not skip.
+          GH_TOKEN: ${{ github.token }}
+          SITETOOLS_REQUIRE_GH: "1"
+          # The same private words, searched for in every published file (the tree guard again) and in the text of
+          # every PDF in the repo, found by its bytes, and the same public-repo checks.
+          SITE_PRIVATE_WORDS: ${{ secrets.SITE_PRIVATE_WORDS }}
+          SITE_REQUIRE_PRIVATE_WORDS: "1"
+          SITE_PUBLIC_REPO: "1"

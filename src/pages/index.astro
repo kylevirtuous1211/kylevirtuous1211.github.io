@@ -1,0 +1,158 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/Hero.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import Pill from '../components/Pill.astro';
+import PhotoReel from '../components/PhotoReel.astro';
+import { funFact, intro, introFacts, notCoding, ongoingProjects, researchInterests } from '../data/site';
+import { reelPhotos } from '../data/reel';
+import { keepLastWordWithPrevious } from '../last-word';
+
+// The collection drives the grid: a project shows up here as soon as its page exists.
+const projects = (await getCollection('projects')).sort((first, second) => first.data.order - second.data.order);
+---
+
+<BaseLayout
+  title="Kyle Chen 🌿"
+  description="Kyle Chen (An-Kai Chen): software engineer building robotics, 3D vision, and machine learning systems."
+>
+  <main class="home">
+    <Hero />
+
+    <section id="about" class="block" aria-labelledby="about-heading">
+      <h2 id="about-heading">👀 Who is this guy?</h2>
+      <p class="intro">{keepLastWordWithPrevious(introFacts)}</p>
+      <p class="intro">{keepLastWordWithPrevious(intro)}</p>
+      <p class="fun-fact"><span aria-hidden="true">🎲</span> Fun fact: {keepLastWordWithPrevious(funFact)}</p>
+    </section>
+
+    <section id="projects" class="block" aria-labelledby="projects-heading">
+      <h2 id="projects-heading">🗺️ Projects that I enjoyed doing</h2>
+      <ul class="project-grid">
+        {projects.map(project => <ProjectCard project={project} />)}
+      </ul>
+    </section>
+
+    <section id="ongoing" class="block" aria-labelledby="ongoing-heading">
+      <h2 id="ongoing-heading">🔭 Ongoing projects</h2>
+      <p class="interests">
+        <strong>Research interests:</strong>{' '}
+        {keepLastWordWithPrevious(`${researchInterests.slice(0, -1).join(', ')}, and ${researchInterests.at(-1)}.`)}
+      </p>
+      <ul class="ongoing">
+        {
+          ongoingProjects.map(project => (
+            <li>
+              <Pill label={project.label} href={project.href} variant="side" />
+              <span class="ongoing-text">{keepLastWordWithPrevious(project.description)}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section id="not-coding" class="block" aria-labelledby="not-coding-heading">
+      <h2 id="not-coding-heading">🌏 When I'm not coding</h2>
+      <ul class="pills">
+        {
+          notCoding.map(label => (
+            <li>
+              <Pill label={label} />
+            </li>
+          ))
+        }
+      </ul>
+      <PhotoReel photos={reelPhotos} label="Photos from events, competitions, and the internship" />
+    </section>
+  </main>
+</BaseLayout>
+
+<style>
+  .home {
+    max-width: 60rem;
+    margin: 0 auto;
+    padding: 0 1.25rem;
+  }
+
+  .block {
+    margin-top: 2.5rem;
+    /* Clear of the top edge when the nav jumps here. */
+    scroll-margin-top: 1rem;
+  }
+
+  h2 {
+    font-size: clamp(1.45rem, 1.2rem + 1vw, 1.9rem);
+    font-weight: 900;
+    margin-bottom: 0.9rem;
+  }
+
+  .intro {
+    max-width: 44rem;
+    margin: 0 0 0.75rem;
+    font-size: 1.125rem;
+  }
+
+  .fun-fact {
+    display: inline-block;
+    margin: 0;
+    padding: 0.2rem 0.75rem;
+    border: var(--border);
+    border-radius: 4px;
+    background: var(--highlight);
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+
+  .project-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+    gap: 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .interests {
+    margin: 0 0 1rem;
+  }
+
+  /* Each pill beside its sentence, the sentences lined up on one edge; on a phone the sentence goes under its pill. */
+  .ongoing {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.9rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ongoing li {
+    display: grid;
+    gap: 0.35rem;
+    justify-items: start;
+  }
+
+  @media (min-width: 40rem) {
+    .ongoing {
+      grid-template-columns: max-content minmax(0, 1fr);
+      column-gap: 1.25rem;
+    }
+
+    .ongoing li {
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
+      align-items: center;
+    }
+  }
+
+  .pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+</style>

@@ -1,0 +1,222 @@
+---
+import { Image } from 'astro:assets';
+import type { ReelPhoto } from '../data/reel';
+
+interface Props {
+  photos: ReelPhoto[];
+  /** Names the reel's region for a screen reader. */
+  label: string;
+}
+
+const { photos, label } = Astro.props;
+const SECONDS_PER_PHOTO = 6;
+---
+
+<div class="reel" data-reel style={`--reel-duration: ${photos.length * SECONDS_PER_PHOTO}s`}>
+  <div class="viewport" role="region" aria-label={label} tabindex="0">
+    <div class="fade">
+      <div class="track">
+        {
+          [false, true].map(isCopy => (
+            <ul class="strip" aria-hidden={isCopy ? 'true' : undefined} inert={isCopy}>
+              {photos.map(photo => (
+                <li>
+                  <figure class="polaroid">
+                    <Image
+                      src={photo.image}
+                      alt={isCopy ? '' : photo.alt}
+                      loading="eager"
+                      fetchpriority="low"
+                      decoding="async"
+                      style={`--ratio: ${photo.image.width / photo.image.height}`}
+                    />
+                    <figcaption>{photo.caption}</figcaption>
+                  </figure>
+                </li>
+              ))}
+            </ul>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+  <button class="toggle" type="button" data-reel-toggle>Pause photos</button>
+  <p class="hint">Scroll sideways for more photos <span aria-hidden="true">→</span></p>
+</div>
+
+<script>
+  for (const reel of document.querySelectorAll<HTMLElement>('[data-reel]')) {
+    const toggle = reel.querySelector<HTMLButtonElement>('[data-reel-toggle]');
+    if (!toggle) continue;
+    toggle.addEventListener('click', () => {
+      const paused = reel.toggleAttribute('data-paused');
+      toggle.textContent = paused ? 'Play photos' : 'Pause photos';
+    });
+    reel.dataset.ready = '';
+  }
+</script>
+
+<style>
+  /* Still by default, one row to scroll by hand: so it stays without JavaScript, whose button is the one sure way
+     to stop the motion, and for anyone who asks for less motion. */
+  .reel {
+    --reel-height: 13rem;
+    --reel-gap: 1.5rem;
+    --reel-fade: 1.5rem;
+    margin-top: 0.75rem;
+  }
+
+  .viewport {
+    overflow-x: auto;
+  }
+
+  /* Room above and below for the tilt and the shadow, which the clipping would cut. */
+  .fade {
+    width: max-content;
+    padding: 0.75rem 0 1rem;
+  }
+
+  .track {
+    display: flex;
+  }
+
+  .strip {
+    display: flex;
+    align-items: center;
+    gap: var(--reel-gap);
+    margin: 0;
+    padding: 0 0.5rem;
+    list-style: none;
+  }
+
+  .strip[aria-hidden='true'],
+  .toggle {
+    display: none;
+  }
+
+  .polaroid {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: min-content;
+    margin: 0;
+    padding: 0.5rem 0.5rem 0.4rem;
+    border: var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+    box-shadow: var(--shadow);
+    transform: rotate(-2deg);
+  }
+
+  .strip li:nth-child(even) .polaroid {
+    transform: rotate(1.6deg);
+  }
+
+  /* An odd count would put two photos leaning the same way where the loop starts over. */
+  .strip li:last-child:nth-child(odd):not(:first-child) .polaroid {
+    transform: none;
+  }
+
+  /* The reel's height, unless that makes a wide photo wider than a narrow phone, where it shrinks to fit whole. */
+  .polaroid img {
+    display: block;
+    width: min(calc(var(--reel-height) * var(--ratio)), calc(100vw - 4.5rem));
+    max-width: none;
+    height: auto;
+    border-radius: 4px;
+  }
+
+  .polaroid figcaption {
+    padding-top: 0.4rem;
+    font-weight: 600;
+    font-size: 0.9rem;
+    line-height: 1.3;
+    text-align: center;
+  }
+
+  .toggle {
+    margin-top: 0.25rem;
+    padding: 0.25rem 0.9rem;
+    border: var(--border);
+    border-radius: 999px;
+    background: var(--card);
+    box-shadow: var(--shadow);
+    color: var(--ink);
+    font: inherit;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+
+  .toggle:hover {
+    background: var(--highlight);
+  }
+
+  .hint {
+    margin: 0.25rem 0 0;
+    color: var(--ink-muted);
+    font-size: 0.9rem;
+  }
+
+  @media (max-width: 36rem) {
+    .reel {
+      --reel-height: 10rem;
+      --reel-gap: 1rem;
+      --reel-fade: 0.75rem;
+    }
+  }
+
+  /* Two copies of the strip side by side; sliding left by one copy's width brings the second to where the first
+     began, so the loop has no seam. Each copy ends in a gap of its own for the same reason. The fade sits inside the
+     focusable viewport, since a mask would hide that element's own focus ring. A click or tap focuses the viewport
+     too, so only keyboard focus pauses it. */
+  @media (prefers-reduced-motion: no-preference) {
+    .reel[data-ready] .viewport {
+      overflow: hidden;
+    }
+
+    .reel[data-ready] .fade {
+      mask-image: linear-gradient(
+        to right,
+        transparent,
+        black var(--reel-fade),
+        black calc(100% - var(--reel-fade)),
+        transparent
+      );
+      width: auto;
+    }
+
+    .reel[data-ready] .track {
+      width: max-content;
+      animation: reel-slide var(--reel-duration) linear infinite;
+    }
+
+    .reel[data-ready] .strip {
+      padding: 0 var(--reel-gap) 0 0;
+    }
+
+    .reel[data-ready] .strip[aria-hidden='true'] {
+      display: flex;
+    }
+
+    .reel[data-ready] .toggle {
+      display: inline-block;
+    }
+
+    .reel[data-ready] .hint {
+      display: none;
+    }
+
+    .reel[data-ready] .viewport:hover .track,
+    .reel[data-ready] .viewport:focus-visible .track,
+    .reel[data-ready][data-paused] .track {
+      animation-play-state: paused;
+    }
+  }
+
+  @keyframes reel-slide {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+</style>

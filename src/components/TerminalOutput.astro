@@ -1,0 +1,80 @@
+---
+import Text from './Text.astro';
+import { keepLastWordWithPrevious } from '../last-word';
+
+interface Props {
+  /** A file name inside src/content/terminal/, e.g. "pytest-output.txt". */
+  file: string;
+  caption: string;
+  wrap?: boolean;
+}
+
+const { file, caption, wrap = false } = Astro.props;
+// Read at build time; captured output ships as text, not as a screenshot.
+const terminalFiles = import.meta.glob<string>('../content/terminal/*', { query: '?raw', import: 'default', eager: true });
+const output = terminalFiles[`../content/terminal/${file}`];
+if (output === undefined) {
+  throw new Error(`TerminalOutput: src/content/terminal/${file} does not exist`);
+}
+---
+
+<figure class="terminal-output">
+  <div class="terminal-bar" aria-hidden="true"><span></span><span></span><span></span></div>
+  <pre class="terminal" tabindex="0" aria-label={caption} data-wrap={wrap || undefined}><code>{output.trimEnd()}</code></pre>
+  <figcaption><Text text={keepLastWordWithPrevious(caption)} /></figcaption>
+</figure>
+
+<style>
+  .terminal-output {
+    margin: 0;
+  }
+
+  .terminal-bar {
+    display: flex;
+    gap: 0.4rem;
+    padding: 0.55rem 0.75rem;
+    border-radius: 6px 6px 0 0;
+    background: #2a1d14;
+  }
+
+  .terminal-bar span {
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .terminal-bar span:nth-child(2) {
+    background: var(--highlight);
+  }
+
+  .terminal-bar span:nth-child(3) {
+    background: var(--heading);
+  }
+
+  pre {
+    margin: 0;
+    padding: 1rem;
+    max-height: 28rem;
+    overflow: auto;
+    border-radius: 0 0 6px 6px;
+    background: var(--ink);
+    color: var(--bg);
+    font: 0.85rem/1.5 ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace;
+  }
+
+  pre[data-wrap] {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  figcaption {
+    margin-top: 0.6rem;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--ink-muted);
+    /* No caption ends with one word on a line of its own: `pretty` keeps most from it, and the caption holds
+       its last word to the one before it (src/last-word.ts), since `pretty` leaves a long one alone. */
+    text-wrap: pretty;
+  }
+</style>

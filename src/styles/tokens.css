@@ -1,0 +1,23 @@
+/* Design tokens: the Avocado & Walnut palette, sticker cards, and fonts. */
+:root {
+  --bg: #f3e9d2;
+  --ink: #3b2a1e;
+  --heading: #5b6b2e;
+  --accent: #c4622d;
+  /* The accent darkened for text: --accent on --bg is 3.39:1, this is 4.82:1 (5.50:1 on --card), above WCAG AA's 4.5:1.
+     --accent stays for shapes and underlines. */
+  --accent-text: #a34c1e;
+  /* Captions and other quiet text: --ink at 85% over --card (over --bg it would be #574739, a hair darker),
+     as a solid color so tags inside keep full contrast. */
+  --ink-muted: #58493d;
+  --highlight: #e0a526;
+  --card: #fff8ea;
+
+  --border: 2px solid var(--ink);
+  --shadow: 3px 3px 0 var(--ink);
+  --shadow-lg: 4px 4px 0 var(--ink);
+  --radius: 8px;
+
+  --font-display: 'Fraunces Variable', serif;
+  --font-body: 'DM Sans', sans-serif;
+}

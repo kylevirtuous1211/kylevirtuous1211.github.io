@@ -1,0 +1,111 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image, getImage } from 'astro:assets';
+import Lightbox from './Lightbox.astro';
+import Text from './Text.astro';
+import { keepLastWordWithPrevious } from '../last-word';
+
+interface Props {
+  image: ImageMetadata;
+  alt: string;
+  caption: string;
+  // `redrawn` figures are traced from code; `redrawn-from-reports` ones from written reports only.
+  provenance: 'original' | 'redrawn' | 'redrawn-from-reports';
+  eager?: boolean;
+  // How wide the figure shows, for the browser to pick a copy: the column by default.
+  sizes?: string;
+  // How the lightbox shows it on a phone: `detail`, as large as on a laptop's page and scrolling, for a diagram, a
+  // slide, a chart, or a grid of results, whose labels a fitted copy shrinks past reading; `fit`, the whole image on
+  // the screen, for a photo, which reads whole and which the detail view would cut off (Lightbox.astro).
+  lightboxView?: 'detail' | 'fit';
+}
+
+const {
+  image,
+  alt,
+  caption,
+  provenance,
+  eager = false,
+  sizes = '(min-width: 60rem) 56rem, calc(100vw - 3rem)',
+  lightboxView = 'detail',
+} = Astro.props;
+const maxWidth = Math.min(image.width, 1600);
+// The link opens the largest optimized copy (never the original source file), so the figure
+// still works as a plain image link when JavaScript is off.
+const fullSize = await getImage({ src: image, width: maxWidth, format: 'webp' });
+const fullSizeSrc = fullSize.src;
+const widths = [480, 800, 1200, 1600].filter(width => width < image.width).concat(maxWidth);
+---
+
+<figure class="figure" style={`--source-width: ${image.width}px; --source-ratio: ${image.width / image.height}`}>
+  <a class="figure-link" href={fullSizeSrc} data-lightbox={lightboxView} aria-label={`Open full size: ${alt}`}>
+    <Image
+      src={image}
+      alt={alt}
+      widths={widths}
+      sizes={sizes}
+      loading={eager ? 'eager' : 'lazy'}
+      fetchpriority={eager ? 'high' : undefined}
+    />
+  </a>
+  <figcaption>
+    {provenance === 'redrawn' && <span class="provenance-tag">redrawn from code</span>}
+    {provenance === 'redrawn-from-reports' && <span class="provenance-tag">redrawn from reports</span>}
+    <Text text={keepLastWordWithPrevious(caption)} />
+  </figcaption>
+</figure>
+
+<Lightbox />
+
+<style>
+  /* As wide as the image: the column, but never wider than the source, and never so wide that the image grows taller
+     than most of the screen (a portrait plot at full column width would push everything else off a laptop screen).
+     So the zoom cursor and the focus ring cover the image, not empty column space, and the caption starts under the
+     image's left edge, not at the column's, when the figure is narrower than the column.
+     The width comes from the source's size, which the component passes in, not from the image file, so it is known
+     before the file arrives, and the img's width and height attributes then hold its box: nothing below the figure
+     moves when the image loads. (With srcset width descriptors an img's natural width is the `sizes` slot anyway,
+     not the source width.) */
+  .figure {
+    width: min(100%, var(--source-width), 75vh * var(--source-ratio));
+    margin: 0 auto;
+  }
+
+  .figure-link {
+    display: block;
+    border-radius: 6px;
+    cursor: zoom-in;
+  }
+
+  .figure-link img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 6px;
+    background: #fff;
+  }
+
+  figcaption {
+    margin-top: 0.6rem;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--ink-muted);
+    /* No caption ends with one word on a line of its own: `pretty` keeps most from it, and the caption holds
+       its last word to the one before it (src/last-word.ts), since `pretty` leaves a long one alone. */
+    text-wrap: pretty;
+  }
+
+  .provenance-tag {
+    display: inline-block;
+    margin-right: 0.4rem;
+    padding: 0 0.45rem;
+    border: 1.5px solid var(--ink);
+    border-radius: 999px;
+    background: var(--highlight);
+    /* Full ink: the caption's muted color on --highlight is 3.93:1, ink is 6.24:1. */
+    color: var(--ink);
+    font-size: 0.75rem;
+    font-weight: 600;
+    vertical-align: 0.1em;
+  }
+</style>

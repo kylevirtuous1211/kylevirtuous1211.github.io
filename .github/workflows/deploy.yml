@@ -1,0 +1,52 @@
+name: Deploy
+
+# A push to main runs the checks that a pull request runs (ci.yml), then builds the site and deploys it to GitHub Pages.
+# A failed check stops the run before anything is built or deployed.
+on:
+  push:
+    branches: [main]
+
+# The checks and the build only read the repo; the deploy job asks for what Pages needs.
+permissions:
+  contents: read
+
+# One run at a time, so an older commit never deploys over a newer one. A run that has started is never cancelled, and
+# a newer push replaces a run still waiting to start.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  # ci.yml's two jobs: build-and-test, the Playwright suite, and tools, the tree guard and pytest (with SITE_PUBLIC_REPO
+  # set, so pending reviews and docs/superpowers/ fail), each with the private words and SITE_REQUIRE_PRIVATE_WORDS.
+  checks:
+    uses: ./.github/workflows/ci.yml
+    secrets:
+      SITE_PRIVATE_WORDS: ${{ secrets.SITE_PRIVATE_WORDS }}
+
+  # Needs both test jobs: the dist guards check only that each PDF is a copy of one in public/, and only the tools job
+  # reads those PDFs' text for phones, addresses, and the private words.
+  build:
+    needs: checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # Installs from the lockfile with the pnpm version package.json names (pnpm installs frozen in CI), runs
+      # `pnpm run build`, and uploads dist/ as the Pages artifact.
+      - uses: withastro/action@v6
+        with:
+          node-version: 24
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

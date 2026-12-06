@@ -1,0 +1,804 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { render } from 'astro:content';
+import BaseLayout from './BaseLayout.astro';
+import Section from '../components/Section.astro';
+import Figure from '../components/Figure.astro';
+import Demo from '../components/Demo.astro';
+import PhotoCollage from '../components/PhotoCollage.astro';
+import Gallery from '../components/Gallery.astro';
+import Text from '../components/Text.astro';
+import BadgeText from '../components/BadgeText.astro';
+import { ROLE_LEAD } from '../role-lead';
+import { keepOneLetterWordsWithNext } from '../one-letter-words';
+import { hyphenatedWordsApart } from '../hyphenated-words';
+import { keepTitleNamesWhole } from '../title-names';
+import { keepPageNamesWhole } from '../page-names';
+import { keepLastWordWithPrevious } from '../last-word';
+import { keepShortClosingClauseWhole } from '../closing-clause';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+
+const { project } = Astro.props;
+const { data } = project;
+const hasMore = Boolean(project.body?.trim());
+const { Content } = await render(project);
+const isExternal = (href: string) => /^https?:\/\//.test(href);
+const hasDemo = data.demos.length > 0 || Boolean(data.collage) || Boolean(data.gallery);
+// The role's lead phrase, its job title up to the first comma, semicolon, or full stop ("Software and AI engineering
+// intern;"), and the rest. The lead is one inline block (styled below), so a line breaks between the role's phrases
+// and never inside its title ("Software / and AI engineering intern"); the schema keeps the lead short, and the site
+// guard checks that each fits its line (src/role-lead.ts).
+// Its names held whole, as the Text component holds them in the rest of the page (src/page-names.ts).
+const role = keepOneLetterWordsWithNext(keepPageNamesWhole(data.role));
+const roleLead = role.match(ROLE_LEAD)![0];
+// The rest of the role in phrases, each up to a sentence's end, a full stop or a semicolon before a space (Eurobot's
+// "4-person camera team." and "I built Camera Onboard, ..."), styled below so that below a laptop's width a line breaks
+// between them, and after the title, where they fit.
+const rolePhrases = role
+  .slice(roleLead.length)
+  .trim()
+  .split(/(?<=[.;]) +/)
+  .filter(Boolean);
+// Each part with every hyphenated word ("4-person", "co-author") at an odd index, kept whole below, as the Text
+// component keeps it in the rest of the page.
+const roleLeadParts = hyphenatedWordsApart(roleLead);
+// Each phrase's last two words are one unit at every width (styled below), so the role never ends in one word alone,
+// and no line starts with the word that ends a phrase: Eurobot's role ended "calibrate the Central Beacon /
+// homography." on a 320px phone, which the block's `text-wrap: pretty` leaves there, since Chrome takes a last word
+// that fills a third of the line for no orphan, as it does in a plain paragraph too; and its lines read "4-person
+// camera / team. I built", as NCHC's read "with a co-author at / NCHC. I implemented". A word is what plain spaces
+// part, so a name held whole is one: Eurobot's last unit is "Central Beacon homography.".
+const ROLE_TAIL = /[^ ]+ +[^ ]+$/u;
+const rolePhraseParts = rolePhrases.map(phrase => {
+  const tail = phrase.match(ROLE_TAIL)?.[0] ?? '';
+  return { head: hyphenatedWordsApart(phrase.slice(0, phrase.length - tail.length)), tail: hyphenatedWordsApart(tail) };
+});
+// The fact strip ends in the role's job title, in bold, from its lead to its first full stop or semicolon ("Vision
+// developer, 4-person camera team."). The rest of the role is the detail, a box of its own beside or below the strip:
+// kept in the strip, Meichu's clause after its semicolon took the strip to a third line on the 1280x600 first screen.
+const roleSegments = [roleLead, ...rolePhrases];
+const foundTitleEnd = roleSegments.findIndex(segment => /[.;]$/.test(segment));
+const titleEnd = foundTitleEnd === -1 ? roleSegments.length - 1 : foundTitleEnd;
+const roleTitlePhrases = rolePhraseParts.slice(0, titleEnd);
+const roleDetailPhrases = rolePhraseParts.slice(titleEnd);
+// A lone "I" after a noun stays with it, as Text keeps it with the word after it, so DALABx's note never breaks "a
+// rewrite / I made to mirror the architecture".
+const disclaimer = data.disclaimer?.replace(/(?<=[^\s.,;:!?]) I(?=\s)/gu, ' I');
+// A "Lead: subtitle" title in its two parts, so that it breaks at the colon (styled below).
+const colonIndex = data.title.indexOf(': ');
+// Each part with the names in it kept whole (src/title-names.ts), and its last two words apart when the last is short
+// (six letters or digits at most, and a colon): on a phone they stay on one line (styled below), so the part never
+// ends in its short last word alone ("Find Objects by / Name", "Meichu Hackathon / 2025:" at 560px, "Wafer Defects at
+// / DALABx" at 360px), since there the title flows around the floated sun as text, and Chrome neither balances its
+// lines nor keeps `text-wrap: pretty` from leaving a last word alone. Not on a tablet or wider, where each part is a
+// balanced box of its own, and the join broke DALABx's as "Wafer / Defects at DALABx" from 645 to 655px. Only in a
+// part of three words or more, so a two-word lead stays breakable and never leaves its emoji alone ("🤖 / Eurobot
+// 2026:"). A longer last word ("Butterflies") fills most of its line, and joined to the word before it could be wider
+// than a 320px phone's line. The site guards sweep titles for a short word alone on a line, and for a name broken.
+const SHORT_WORD = /^[\p{L}\p{N}]{1,6}\p{P}?$/u;
+const MIN_WORDS_TO_JOIN = 3;
+const titlePart = (text: string) => {
+  const words = keepTitleNamesWhole(text).split(' ');
+  if (words.length < MIN_WORDS_TO_JOIN || !SHORT_WORD.test(words.at(-1)!)) return { head: words.join(' '), tail: '' };
+  return { head: words.slice(0, -2).join(' '), tail: words.slice(-2).join(' ') };
+};
+const titleLead = titlePart(colonIndex === -1 ? data.title : data.title.slice(0, colonIndex + 1));
+const titleSubtitle = colonIndex === -1 ? undefined : titlePart(data.title.slice(colonIndex + 2));
+// The column counts that fill every row of Results tiles: those that divide the tile count, up to six across (the CSS
+// has a width for each). The CSS picks the largest that fits, so three tiles go three across or one, never two and a
+// third alone beside empty space, and four go four, two by two, or one.
+const MAX_TILE_COLUMNS = 6;
+const tileColumns = Array.from({ length: MAX_TILE_COLUMNS - 1 }, (_, index) => index + 2).filter(
+  columns => data.results.length % columns === 0,
+);
+
+// A tile's note holds its last word and a short closing clause on one line (src/last-word.ts, src/closing-clause.ts).
+const tileNote = (note: string) => keepLastWordWithPrevious(keepShortClosingClauseWhole(note));
+
+type ProjectFigure = (typeof data.figures)[number];
+const figureRows = data.figures.reduce<ProjectFigure[][]>((rows, figure) => {
+  const previousRow = rows.at(-1);
+  if (figure.row && previousRow?.[0].row === figure.row) {
+    previousRow.push(figure);
+    return rows;
+  }
+  rows.push([figure]);
+  return rows;
+}, []);
+const HALF_COLUMN_SIZES = '(min-width: 60rem) 28rem, (min-width: 48rem) calc(50vw - 3rem), calc(100vw - 3rem)';
+---
+
+<BaseLayout title={`${data.title} · Kyle Chen`} description={data.problem} ogImage={data.thumbnail}>
+  <main class="project">
+    <header class="project-header">
+      <div class="decor" aria-hidden="true"><span class="sun"></span><span class="boomerang"></span></div>
+      <h1>
+        <span class="title-lead"
+          ><span class="title-emoji">{data.emoji}</span> {titleLead.head}{
+            titleLead.tail && (
+              <>
+                {' '}
+                <span class="title-tail">{titleLead.tail}</span>
+              </>
+            )
+          }</span
+        >{
+          titleSubtitle && (
+            <>
+              {' '}
+              <span class="title-subtitle"
+                >{titleSubtitle.head}{
+                  titleSubtitle.tail && (
+                    <>
+                      {' '}
+                      <span class="title-tail">{titleSubtitle.tail}</span>
+                    </>
+                  )
+                }</span
+              >
+            </>
+          )
+        }
+      </h1>
+      <p class="project-facts">
+        <span class="fact fact-result"><BadgeText badge={data.badge} /></span><span class="fact-gap"> </span><span
+          class="fact fact-period"><span class="sr-sep">· </span>{data.period}</span
+        ><span class="fact-gap"> </span><span class="fact fact-role"
+          ><span class="sr-sep">· </span><span class="role-lead"
+            >{roleLeadParts.map((part, index) => (index % 2 === 1 ? <span class="no-break">{part}</span> : part))}</span
+          >{
+            roleTitlePhrases.map(({ head, tail }) => (
+              <>
+                {' '}
+                <span class="role-phrase"
+                  >{head.map((part, index) => (index % 2 === 1 ? <span class="no-break">{part}</span> : part))}{
+                    tail.join('') && (
+                      <span class="role-tail"
+                        >{tail.map((part, index) => (index % 2 === 1 ? <span class="no-break">{part}</span> : part))}</span
+                      >
+                    )
+                  }</span
+                >
+              </>
+            ))
+          }</span
+        >{
+          roleDetailPhrases.length > 0 && (
+            <>
+              {' '}
+              <span class="role-detail"
+                >{
+                  roleDetailPhrases.map(({ head, tail }, phraseIndex) => (
+                    <>
+                      {phraseIndex > 0 && ' '}
+                      <span class="role-phrase"
+                        >{head.map((part, index) => (index % 2 === 1 ? <span class="no-break">{part}</span> : part))}{
+                          tail.join('') && (
+                            <span class="role-tail"
+                              >{tail.map((part, index) => (index % 2 === 1 ? <span class="no-break">{part}</span> : part))}</span
+                            >
+                          )
+                        }</span
+                      >
+                    </>
+                  ))
+                }</span
+              >
+            </>
+          )
+        }
+      </p>
+      {disclaimer && <p class="disclaimer"><Text text={disclaimer} /></p>}
+    </header>
+
+    {
+      data.teaser && (
+        <div class="teaser">
+          <Demo demo={{ kind: 'video', loop: false, ...data.teaser }} teaser />
+        </div>
+      )
+    }
+
+    <Section id="problem" title="🤔 The problem">
+      <p class="problem"><Text text={keepLastWordWithPrevious(data.problem)} /></p>
+    </Section>
+
+    <Section id="architecture" title="🗺️ Architecture">
+      <div class="stack">
+        {
+          figureRows.map((row, rowIndex) =>
+            row.length === 1 ? (
+              <Figure {...row[0]} eager={rowIndex === 0} />
+            ) : (
+              <div class="figure-row">
+                {row.map((figure, index) => (
+                  <Figure {...figure} eager={rowIndex === 0 && index === 0} sizes={HALF_COLUMN_SIZES} />
+                ))}
+              </div>
+            ),
+          )
+        }
+      </div>
+    </Section>
+
+    {
+      hasDemo && (
+        <Section id="demo" title="🎬 Demo">
+          <div class="stack">
+            {data.demos.map(demo => <Demo demo={demo} />)}
+            {data.collage && <PhotoCollage photos={data.collage} caption={data.collageCaption} />}
+            {data.gallery && <Gallery title={data.gallery.title} photos={data.gallery.photos} />}
+          </div>
+        </Section>
+      )
+    }
+
+    <Section id="hard-parts" title="🧠 Hard parts & decisions">
+      <ol class="hard-parts">
+        {
+          data.hardParts.map(part => (
+            <li>
+              <h3><Text text={part.title} /></h3>
+              <p><Text text={keepLastWordWithPrevious(part.body)} /></p>
+            </li>
+          ))
+        }
+      </ol>
+    </Section>
+
+    <Section id="results" title="📊 Results">
+      <div class="stats-frame">
+        <dl class="stats" data-columns={tileColumns.join(' ')}>
+          {
+            data.results.map(result => (
+              <div class="stat">
+                <dt><Text text={result.label} /></dt>
+                <dd class="stat-value">{result.value}</dd>
+                {result.note && <dd class="stat-note"><Text text={tileNote(result.note)} /></dd>}
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+      {
+        data.resultImages.length > 0 && (
+          <div class="result-images">
+            {data.resultImages.map(resultImage => <Figure {...resultImage} provenance="original" />)}
+          </div>
+        )
+      }
+    </Section>
+
+    <Section id="links" title="🔗 Links">
+      <ul class="links">
+        {
+          data.links.map(link => (
+            <li>
+              <a href={link.href} {...(isExternal(link.href) ? { rel: 'noopener' } : {})}>
+                <Text text={link.label} />&nbsp;{isExternal(link.href) ? '↗' : '→'}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </Section>
+
+    {
+      hasMore && (
+        <Section id="more" title="📝 More">
+          <div class="prose">
+            <Content />
+          </div>
+        </Section>
+      )
+    }
+
+    <p class="footer-nav"><a href="/#projects">← Back to all projects</a></p>
+  </main>
+</BaseLayout>
+
+<style>
+  .project {
+    max-width: 60rem;
+    margin: 0 auto;
+    padding: 1.25rem 1.25rem 0;
+  }
+
+  /* A teaser video sits between the title block and the first section, on the page's own background like the
+     title, so the first screen shows the title and the whole clip. */
+  .teaser {
+    margin-top: 1rem;
+  }
+
+  /* The title block is kept short so that on the 1280x600 browser window Kyle shares, the problem and a real
+     strip of the architecture figure show without scrolling (the laptop first-screen guard in site-guards). */
+  .project-header {
+    /* flow-root holds the floated decorations; isolation keeps their negative z-index inside the header. */
+    display: flow-root;
+    isolation: isolate;
+  }
+
+  /* A whole sun with a boomerang across it, as on the homepage; nothing is clipped. It floats, so the lines
+     beside it make room and the lines below it get the full width; it starts a little above the title, so the
+     line under a two-line title already clears it. The left margin clears the boomerang, which reaches out past
+     the sun. */
+  .decor {
+    position: relative;
+    float: right;
+    width: 5rem;
+    height: 5rem;
+    margin: -0.375rem 0 0.25rem 2.25rem;
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  .sun {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--highlight);
+  }
+
+  .boomerang {
+    position: absolute;
+    left: -1rem;
+    bottom: 0.25rem;
+    width: 3.7rem;
+    height: 1.75rem;
+    border-radius: 1.75rem 1.75rem 0 1.75rem;
+    background: var(--accent);
+    transform: rotate(-20deg);
+  }
+
+  h1 {
+    font-size: clamp(1.75rem, 1.3rem + 2.4vw, 2.125rem);
+    line-height: 1.1;
+    /* As wide as the lines beside the sun (its width plus its left margin), so a title that runs on below the
+       sun keeps one even right edge. */
+    max-width: calc(100% - 7.25rem);
+    margin-bottom: 0.5rem;
+    text-wrap: pretty;
+  }
+
+  /* A "Lead: subtitle" title breaks at its colon, at every width: each part is one box, so the line breaks between
+     them and never inside a lead that fits ("2025 AAAI NSF HDR / Hackathon:"), and a phone's subtitle keeps its words
+     together ("Splatting: / Find Objects / by Name", not "Splatting: Find / Objects / by Name"). A part too long for
+     the line wraps inside itself, in even lines ("Meichu / Hackathon 2025:", not "Meichu Hackathon / 2025:"); a title
+     with no colon is all lead. On a phone the lead flows around the sun as text instead, and the subtitle starts a line
+     of its own (below). The site guards sweep both from 320 to 1440px. */
+  .title-lead,
+  .title-subtitle {
+    display: inline-block;
+    text-wrap: balance;
+  }
+
+  /* The fact strip: the result, the period, and the role's job title, each one box, with a short accent rule between
+     two on a line. Each fact after the first carries its rule in a left padding pulled back by a negative margin, so a
+     fact that starts a line has its rule outside the strip, where the clip hides it, and its text on the left edge. The
+     clip cuts the left edge only: overflow-x: clip also cut off the end of a period wider than a 320px phone's line at
+     Chrome's "Large" font size ("June 20"). The space between two facts is the gap: a space at the end of a line takes
+     no room, so a fact that fits up to the edge stays on the line. Not a block formatting context, so only the lines
+     beside the sun make room for it, and the lines below it get the full column. */
+  .project-facts {
+    --fact-gap: 1.5rem;
+    --beside-sun: calc(100% - 7.25rem);
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.55;
+    clip-path: inset(-1em -100vw -1em 0);
+  }
+
+  .fact {
+    display: inline-block;
+    font-weight: 600;
+  }
+
+  .fact-result {
+    color: var(--accent-text);
+  }
+
+  /* "July 2025 to May 2026" reads as one date range, so it never breaks across lines. */
+  .fact-period {
+    white-space: nowrap;
+  }
+
+  /* Important, so a reader's text-spacing override (WCAG 1.4.12's `* { word-spacing: 0.16em !important }`, which is 0
+     at font-size 0) cannot take the gap away and draw each rule through the end of the fact before it. */
+  .fact-gap {
+    font-size: 0;
+    word-spacing: var(--fact-gap) !important;
+  }
+
+  .fact-gap + .fact {
+    position: relative;
+    margin-left: calc(-1 * var(--fact-gap));
+    padding-left: var(--fact-gap);
+  }
+
+  .fact-gap + .fact::before {
+    content: '';
+    position: absolute;
+    top: 0.3em;
+    bottom: 0.25em;
+    left: calc(var(--fact-gap) / 2 - 1px);
+    border-left: 2px solid var(--accent);
+    border-radius: 1px;
+  }
+
+  /* For copying and screen readers only: the rules are drawn, so the facts would otherwise read as one run of text. */
+  .sr-sep {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: pre;
+  }
+
+  /* The job title and the rest of the role are as wide as the lines beside the sun at most, like the page title, so
+     either fits beside the sun and never drops below it to leave a gap. */
+  .fact-role {
+    max-width: calc(var(--beside-sun) + var(--fact-gap));
+    text-wrap: balance;
+  }
+
+  .role-detail {
+    display: inline-block;
+    max-width: var(--beside-sun);
+    text-wrap: balance;
+  }
+
+  /* Below a laptop's width each phrase is one box: a line breaks after a full stop or a semicolon, and a phrase too
+     long for the line wraps inside itself in even lines. */
+  .role-phrase {
+    display: inline-block;
+  }
+
+  .no-break {
+    white-space: nowrap;
+  }
+
+  /* A role phrase's last two words, at every width: on a phone the role flows as text, and from 40 to 48rem, where a
+     phrase is not yet a box of its own (below), NCHC's role read "with a co-author at / NCHC. I implemented" from 641
+     to 656px while the tail held on phones only. Above 48rem a phrase that fits is one box anyway. */
+  .role-tail {
+    white-space: nowrap;
+  }
+
+  /* One box, so a line breaks before or after the role's title and never inside it; on a line too narrow for it,
+     it still wraps inside itself, so nothing scrolls sideways. */
+  .role-lead {
+    display: inline-block;
+  }
+
+  /* As wide as the column, like the lines above it, up to a laptop's width (below). A cap of 48rem left Eurobot's
+     one-line note 13px short of wrapping, so text a little wider on another OS would push the architecture figure
+     below the fold; balance keeps a two-line note's lines short and even anyway. */
+  .disclaimer {
+    margin: 0.3rem 0 0;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--ink-muted);
+    /* A short note: even lines instead of a last line of one or two words. */
+    text-wrap: balance;
+  }
+
+  /* On a tablet or laptop a long title breaks into even lines instead of leaving one word behind. Not on a phone,
+     where the title flows around the sun (below), and Chrome balances no line that a float cuts into; there a part's
+     short last word stays with the word before it (.title-tail) instead. */
+  @media (min-width: 48rem) {
+    h1 {
+      text-wrap: balance;
+    }
+  }
+
+  /* From 60rem the role's phrases are balanced inline text: one box per phrase would take Eurobot's and REMAIN's roles
+     to a third line, past the first screen of the 1280x600 window. */
+  @media (min-width: 60rem) {
+    .role-phrase {
+      display: inline;
+    }
+
+    /* As wide as the lines beside the sun, like the title, so the note keeps the title's right edge. */
+    .disclaimer {
+      max-width: calc(100% - 7.25rem);
+    }
+  }
+
+  /* On a phone the title runs the full width below the sun, and only its first line makes room for it. Beside a
+     4.5rem sun, with lines kept clear of its column all the way down, the colon break stacked titles into a word a
+     line ("Meichu / Hackathon / 2025: / Dementia / Trajectory / Anomalies" at 390px); and a sun that reached into the
+     second line still cut it short ("NCHC 3D / Gaussian / Splatting:" and "ECCV 2026 / TwinWorld / Challenge" at
+     320px). So the sun is a little taller than the title's first line and sits beside that line alone: its bottom is
+     the line's bottom (a pixel above, since layout rounding could otherwise put it a hair below and shorten the next
+     line), and it rises above the title into the page's top padding. The title's type is a little smaller than a
+     tablet's. The lead flows around the sun as plain text, since a box that does not fit beside a float drops below
+     it and leaves a gap; the subtitle still starts a line of its own, so the break at the colon holds, and the last
+     two words of each part stay together. The site guards sweep both from 320 to 1440px. */
+  @media (max-width: 40rem) {
+    .project-header {
+      --title-size: clamp(1.5rem, 0.9rem + 3vw, 2.125rem);
+      --title-line: calc(var(--title-size) * 1.1);
+    }
+
+    .decor {
+      --sun-size: calc(var(--title-line) + 0.9rem);
+      width: var(--sun-size);
+      height: var(--sun-size);
+      margin: calc(var(--title-line) - var(--sun-size)) 0 -1px calc(var(--sun-size) * 0.27);
+    }
+
+    /* The phone sun's boomerang, in proportion at every size: 4.5rem wide, it was 3.3rem by 1.6rem, 0.9rem out. */
+    .boomerang {
+      left: -20%;
+      bottom: 4.5%;
+      width: 73%;
+      height: 36%;
+    }
+
+    h1 {
+      max-width: none;
+      font-size: var(--title-size);
+      line-height: var(--title-line);
+    }
+
+    .title-lead {
+      display: inline;
+    }
+
+    .title-tail {
+      white-space: nowrap;
+    }
+
+    .title-subtitle {
+      display: block;
+    }
+
+    /* The sun sits beside the title's first line alone, so the strip has the full column. */
+    .fact-role,
+    .role-detail {
+      max-width: none;
+    }
+
+    .disclaimer {
+      margin-top: 0.5rem;
+    }
+  }
+
+  .problem {
+    margin: 0;
+    font-size: 1.125rem;
+    line-height: 1.55;
+    /* No last line of one short word (NCHC's "ships no / code." at 430px), nor of one long word: the problem holds
+       its last word to the one before it (src/last-word.ts). */
+    text-wrap: pretty;
+  }
+
+  /* minmax(0, 1fr), not the implicit auto column: a wide item such as a terminal's long lines
+     scrolls inside its own box instead of widening the page. */
+  .stack {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem;
+  }
+
+  .figure-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem;
+  }
+
+  /* Two slides side by side are each about 27rem wide at most; below 48rem they would shrink past reading. */
+  @media (min-width: 48rem) {
+    .figure-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+      gap: 1.25rem;
+    }
+  }
+
+  .hard-parts {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: hard-part;
+  }
+
+  .hard-parts li {
+    position: relative;
+    padding-left: 2.6rem;
+    counter-increment: hard-part;
+  }
+
+  .hard-parts li::before {
+    content: counter(hard-part);
+    position: absolute;
+    left: 0;
+    top: 0.05rem;
+    width: 1.8rem;
+    height: 1.8rem;
+    border: var(--border);
+    border-radius: 50%;
+    background: var(--highlight);
+    font: 700 0.95rem/1.65rem var(--font-display);
+    text-align: center;
+  }
+
+  .hard-parts h3 {
+    font-size: 1.1rem;
+    margin: 0.2rem 0 0.3rem;
+    /* Even lines, never a last word alone ("Click the splat you / meant" at 320px); no float sits beside a title. */
+    text-wrap: balance;
+  }
+
+  .hard-parts p {
+    margin: 0;
+    /* No body ends in one word on a line of its own (NCHC's second read "... adds nothing to / it." at 390px): it
+       holds its last word to the one before it (src/last-word.ts), as a caption does. */
+    text-wrap: pretty;
+  }
+
+  /* On a phone the body runs the card's full width under the number and the title: indented under the title it lost
+     42px of a 236px line on a 320px phone, so a long hard part ran some 25 lines down a narrow column. The title's first
+     line is centered on the number's circle (whose middle is 0.95rem down; a line is 1.15em tall), so a one-line title
+     ends low enough that its body, at the same distance below as under any title, clears the circle. A minimum height
+     on the title did that too, but left a one-line title twice the gap above its body of a two-line one. */
+  @media (max-width: 30rem) {
+    .hard-parts li {
+      padding-left: 0;
+    }
+
+    .hard-parts h3 {
+      padding-left: 2.6rem;
+      margin-top: calc(0.95rem - 0.575em);
+    }
+  }
+
+  /* The tiles' grid is sized by its own width, not the screen's: as many columns as fit tiles at least 12.5rem wide,
+     but only a count that divides the tiles (data-columns, from the frontmatter), so every row is full. Each width is
+     that many tiles and the gaps between them; a later rule wins, so the largest count that fits is taken. 12.5rem
+     keeps the widest values on one line (NCHC's "−5.2 to +12.7", 161px, and Butterfly's "Overall 2nd", 153px, plus
+     the tile's 31px of padding and border) with room for CI's fonts; at the 8.5rem the grid once allowed, NCHC's value
+     then ("24.0 → 43.6") broke after the arrow. */
+  .stats-frame {
+    container-type: inline-size;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.9rem;
+    margin: 0;
+  }
+
+  @container (min-width: 25.9rem) {
+    .stats[data-columns~='2'] {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @container (min-width: 39.3rem) {
+    .stats[data-columns~='3'] {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @container (min-width: 52.7rem) {
+    .stats[data-columns~='4'] {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  @container (min-width: 66.1rem) {
+    .stats[data-columns~='5'] {
+      grid-template-columns: repeat(5, 1fr);
+    }
+  }
+
+  @container (min-width: 79.5rem) {
+    .stats[data-columns~='6'] {
+      grid-template-columns: repeat(6, 1fr);
+    }
+  }
+
+  /* Each tile spans three rows of the grid, one each for its label, value, and note, and shares them with the tiles
+     beside it (a subgrid with no gaps of its own), so a label that wraps moves every value in its row down, not its own
+     alone: DALABx's "WBF ensemble, strategy A" took two lines at 500 and 940px and set its F1 22px below the other
+     values. */
+  .stat {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+    padding: 0.7rem 0.85rem;
+    border: var(--border);
+    border-radius: var(--radius);
+    background: var(--bg);
+  }
+
+  .stat dt {
+    font-size: 0.85rem;
+    font-weight: 600;
+    /* A label that wraps breaks into even lines, never a last word alone. */
+    text-wrap: balance;
+  }
+
+  .stat dd {
+    margin: 0;
+  }
+
+  .stat-value {
+    font: 900 1.6rem/1.2 var(--font-display);
+    color: var(--heading);
+  }
+
+  .stat-note {
+    font-size: 0.85rem;
+    line-height: 1.4;
+    /* No note ends in one word on a line of its own: it holds its last word to the one before it (src/last-word.ts),
+       as a caption does. */
+    text-wrap: pretty;
+  }
+
+  /* min(100%, ...): on a phone narrower than 18rem plus the page padding (320px wide), a bare 18rem
+     column is wider than the page and scrolls it sideways. */
+  .result-images {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: 1.5rem;
+    align-items: start;
+    margin-top: 1.5rem;
+  }
+
+  /* An odd last image gets the whole row instead of half of it. */
+  .result-images > :global(:last-child:nth-child(odd)) {
+    grid-column: 1 / -1;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .links a {
+    display: inline-block;
+    padding: 0.35rem 0.9rem;
+    border: var(--border);
+    /* Just over half a one-line pill's height: one line is still a full pill, and a label that
+       wraps on a phone becomes a rounded box instead of a lens. */
+    border-radius: 1.35rem;
+    background: var(--bg);
+    box-shadow: var(--shadow);
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .links a:hover {
+    background: var(--highlight);
+  }
+
+  .prose :global(p) {
+    margin: 0 0 0.9rem;
+  }
+
+  /* A hyphenated word in Markdown, kept whole as the Text component keeps the rest of the page's: Astro's Markdown
+     processor takes no rehype plugin without another package, so the Markdown wraps each in this span itself. */
+  .prose :global(.no-break) {
+    white-space: nowrap;
+  }
+
+  .footer-nav {
+    margin: 2rem 0 0;
+    font-weight: 600;
+  }
+</style>
