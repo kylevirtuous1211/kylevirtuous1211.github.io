@@ -41,6 +41,13 @@ demos:
       The heat map shows how much of the ground truth has one of my predicted points within 10 cm,
       and only 36.3% of it does.
 hardParts:
+  - title: Stray points cost nothing, raise recall
+    body: >-
+      The semantic score starts from each ground-truth point and looks for my nearest labeled point within 10 cm, so my stray points, the ones with no ground-truth point nearby, are never checked and cost nothing.
+      I found that filling the space around my reconstructed surfaces with labeled points raises recall, the share of ground-truth points with a labeled point within that distance, because the filled space reaches points that my thin surface misses.
+      On the two scenes with released labels, reaching every ground-truth point I missed would raise the score about 60 times more than removing every false positive.
+      So I replaced the surface with a body-centered cubic lattice, the sparsest regular 3D grid that leaves no spot more than a set distance from a point, and with about the same number of points it raised my leaderboard semantic score by 0.06.
+      The grid is tuned to the metric, not a better reconstruction, so I disclosed it to the organizers in my factsheet and suggested adding a penalty for stray points to the semantic score, measured on the same scenes as the geometry score.
   - title: A depth bug in the rendering library
     body: >-
       gsplat, the open-source Gaussian splatting library I used, reports each disc's center depth for every pixel the disc covers when it renders 2D Gaussians.
@@ -50,22 +57,6 @@ hardParts:
     body: >-
       The released sparse reconstruction covered a tiny share of image pixels and looked cropped from a larger model, so Gaussians grown from it left holes.
       I re-triangulated the images with poses fixed and seeded every model with a dense point cloud from multi-view stereo (MVS).
-  - title: Same command, different result
-    body: >-
-      Two runs with the same command, seed and GPU ended with different Gaussian counts, because gsplat's backward pass sums with atomicAdd.
-      Many GPU threads add into the same numbers in whatever order they finish, and floating-point rounding depends on that order.
-      I treated runs with different seeds as an ensemble, keeping geometry points that other runs agreed on and averaging renders per pixel.
-  - title: A semantic metric that ignores extra points
-    body: >-
-      The semantic term charges every ground-truth point with no prediction within 10 cm but ignores extra points.
-      For the two test scenes without ground truth, I submitted a labeled covering lattice, a regular grid of labeled points filling the space around the surface.
-      That is tuned to the metric without improving the reconstruction, so I disclosed it with a proposed fix.
-  - title: Reimplementing the three official metrics
-    body: >-
-      Leaderboard submissions were limited.
-      I reimplemented the three official metrics from their written definitions and checked them against the board's printed scores.
-      They matched on every development-phase upload I compared.
-      A validator also checks each archive against the organizers' dummy submission before upload.
 results:
   - label: Final placing
     value: 4th
@@ -92,13 +83,15 @@ resultImages:
   - image: ../../assets/twinworld/sweep.png
     alt: Scatter plot of pooled mIoU falling as the covering radius grows from 10 to 18 cm; the submitted lattice is circled near the top left.
     caption: >-
-      The semantic score falls as the covering radius grows from 10 to 18 cm, and shell thickness barely matters.
-      The circled point near the top left is the submitted lattice, the best one that fits the point budget.
+      The semantic score falls as the grid's covering radius, the farthest any spot can be from a grid point, grows from 10 to 18 cm, and how thick a band around the surface the grid fills barely matters.
+      The circled point near the top left is the submitted grid, the best one that fits the point budget.
   - image: ../../assets/twinworld/volume.png
-    alt: Two top-view point plots of the same corner, a thin labeled surface on the left and a filled lattice volume on the right.
+    alt: >-
+      Two vertical slices of the same scene side by side: on the left, titled labeled surface, a thin L-shaped line of points with a 1 m scale bar; on the right, titled labeled BCC volume, a regular grid of points filling a band around the same L shape.
     caption: >-
-      Left, a labeled surface; right, a labeled lattice volume with almost the same number of points.
-      The volume fills the neighborhood around the surface instead of covering the surface alone.
+      A thin vertical slice of one scene: on the left, the labeled surface from an earlier submission; on the right, the labeled grid from my final submission, which uses about the same number of points over the whole scene but fills the space around the surface.
+      Stray points cost nothing under the semantic score, and the filled space puts a labeled point within 10 cm of more of the ground truth, which raises recall.
+      The switch raised my leaderboard semantic score by 0.06, even though the grid is a less faithful 3D model than the surface.
 links:
   - label: Code on GitHub
     href: https://github.com/kylevirtuous1211/ECCV-TwinWorld-challenge
