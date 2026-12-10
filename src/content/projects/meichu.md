@@ -1,8 +1,8 @@
 ---
 title: 'Meichu Hackathon 2025: Dementia Trajectory Anomalies'
 emoji: 🧓
-cardTitle: Odd movement from GPS logs
-badge: 🥇 Meichu Hackathon 2025 · 1st, Maker Track
+cardTitle: Dementia protection for Hsinchu City
+badge: 🥇 Track 1st, Meichu Hackathon
 period: Fall 2025
 role: Main designer of the algorithm; teammates designed a watch for people with dementia in CAD and made the slides.
 order: 6

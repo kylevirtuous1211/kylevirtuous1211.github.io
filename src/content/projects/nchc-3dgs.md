@@ -2,7 +2,7 @@
 title: 'NCHC 3D Gaussian Splatting: Find Objects by Name'
 emoji: 🔎
 cardTitle: Find objects in 3D by name
-badge: 🔬 NCHC research · 2026
+badge: 🔬 NCHC research, 2026
 period: July 2026 to present
 role: Researcher. I implemented EG-PairGS.
 order: 4

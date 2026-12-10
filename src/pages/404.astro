@@ -1,12 +1,12 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import BadgeText from '../components/BadgeText.astro';
+import Text from '../components/Text.astro';
 
 const projects = (await getCollection('projects')).sort((first, second) => first.data.order - second.data.order);
 ---
 
-<BaseLayout title="Page not found · Kyle Chen" description="This page does not exist. Here are the projects that do.">
+<BaseLayout title="Page not found | Kyle Chen" description="This page does not exist. Here are the projects that do.">
   <main class="not-found">
     <p class="code" aria-hidden="true">404</p>
     <h1>🧭 Lost? This page doesn't exist.</h1>
@@ -21,7 +21,7 @@ const projects = (await getCollection('projects')).sort((first, second) => first
               </span>
               <span>
                 <strong>{project.data.title}</strong>
-                <span class="badge"><BadgeText badge={project.data.badge} /></span>
+                <span class="badge"><Text text={project.data.badge} /></span>
               </span>
             </a>
           </li>

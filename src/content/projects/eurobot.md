@@ -2,7 +2,7 @@
 title: 'Eurobot 2026: Robot Vision'
 emoji: 🤖
 cardTitle: Camera vision for a robot
-badge: 🥈 Eurobot 2026, France · 2nd
+badge: 🥈 2nd at Eurobot 2026, France
 period: July 2025 to May 2026
 role: Vision developer, 4-person camera team. I built Camera Onboard, SolvePnP, and docking, and helped calibrate the Central Beacon homography.
 order: 3

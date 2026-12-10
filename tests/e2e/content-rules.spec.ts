@@ -61,7 +61,7 @@ test('role lines match what Kyle approved', async ({ page }) => {
   );
   await page.goto('/projects/remain/');
   await expect(page.locator('.project-facts')).toContainText(
-    'First author. I designed the method and the evaluation, ran every experiment myself, and wrote the paper.',
+    'Lead researcher. I designed the method and the evaluation, ran every experiment myself, and wrote the paper.',
   );
 });
 
@@ -409,6 +409,17 @@ test('no page names a private word in the text a visitor reads', async ({ page }
     await page.goto(path);
     const text = `${await page.title()}\n${await page.locator('body').innerText()}`;
     for (const label of privateWordsIn(text, words)) problems.push(`${path}: ${label}`);
+  }
+  expect(problems).toEqual([]);
+});
+
+test('no page shows a middle dot, which Kyle asked the site never to use', async ({ page }, testInfo) => {
+  const problems: string[] = [];
+  for (const path of builtPagePaths(testInfo.config.configFile!)) {
+    await page.goto(path);
+    const text = `${await page.title()}\n${await page.locator('body').innerText()}`;
+    const lines = text.split('\n').filter(line => line.includes('·'));
+    if (lines.length > 0) problems.push(`${path}: ${lines.join(' / ')}`);
   }
   expect(problems).toEqual([]);
 });

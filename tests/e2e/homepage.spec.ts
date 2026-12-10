@@ -24,7 +24,7 @@ test('each project card shows its thumbnail, title, and badge', async ({ page })
   await page.goto('/');
   const twinWorldCard = page.locator('[data-project-card]').filter({ has: page.locator('a[href="/projects/twinworld/"]') });
   await expect(twinWorldCard).toContainText('3D city from drone photos');
-  await expect(twinWorldCard).toContainText('🏅 ECCV 2026 Challenge · 4th of 21, solo');
+  await expect(twinWorldCard).toContainText('🏅 4th at ECCV 2026 Challenge');
   await expect(twinWorldCard.locator('img')).toHaveAttribute('alt', /.+/);
 });
 
@@ -134,7 +134,7 @@ test('no tagline emoji wraps away from the words before it at any width', async 
   }
 });
 
-test('every project card title takes at most two lines, its badge breaks only between parts, and the badges in a row line up, at any width', async ({ page }, testInfo) => {
+test('every project card title takes at most two lines, its badge one, and the badges in a row line up, at any width', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop', 'The test sweeps its own viewport widths, so one project covers it.');
   // A card's text sits under its thumbnail, so a title on two lines would drop its badge below its neighbors' unless the
   // row's title row grows with it. The narrowest card is at 850px, three to a row.
@@ -154,7 +154,7 @@ test('every project card title takes at most two lines, its badge breaks only be
           return new Set([...partRange.getClientRects()].map(rect => Math.round(rect.top))).size;
         };
         return {
-          brokenParts: [...element.querySelectorAll('.badge .part')].filter(part => lineCount(part) > 1).map(part => part.textContent),
+          badgeLines: lineCount(element.querySelector('.badge')!),
           title: title.textContent,
           row: Math.round(element.getBoundingClientRect().top),
           lines: new Set([...range.getClientRects()].map(rect => Math.round(rect.top))).size,
@@ -164,7 +164,7 @@ test('every project card title takes at most two lines, its badge breaks only be
     );
     for (const card of measured) {
       expect(card.lines, `"${card.title}" lines at ${width}px`).toBeLessThanOrEqual(2);
-      expect(card.brokenParts, `"${card.title}" badge parts broken at ${width}px`).toEqual([]);
+      expect(card.badgeLines, `"${card.title}" badge lines at ${width}px`).toBe(1);
     }
     for (const row of new Set(measured.map(card => card.row))) {
       const badgeTops = measured.filter(card => card.row === row).map(card => card.badgeTop);

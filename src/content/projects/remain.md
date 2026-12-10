@@ -2,9 +2,9 @@
 title: 'REMAIN: Remembering Past the Context'
 emoji: 🧠
 cardTitle: Questions about past video
-badge: 📄 First-author paper · 2026
+badge: 🔬 Research project, 2026
 period: Fall 2026
-role: First author. I designed the method and the evaluation, ran every experiment myself, and wrote the paper.
+role: Lead researcher. I designed the method and the evaluation, ran every experiment myself, and wrote the paper.
 order: 1
 thumbnail: ../../assets/remain/pipeline.png
 thumbnailAlt: Two-panel method diagram with blurred video frames, on the left a film strip feeding a memory index, on the right a question pulling past clips and a live window into one answer.
