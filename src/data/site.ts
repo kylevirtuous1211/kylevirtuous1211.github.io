@@ -39,13 +39,6 @@ export const ongoingProjects: OngoingProject[] = [
   },
 ];
 
-export const notCoding: string[] = [
-  '🥈 IYPT physics silver',
-  '🧭 Campus tour guide',
-  '💃 Irish dance night organizer',
-  '🗣️ TOEIC 945',
-];
-
 // The user's own intro and fun fact, in the user's words. The facts line comes first, for a reader who does not know
 // yet who the user is.
 export const introFacts: string =

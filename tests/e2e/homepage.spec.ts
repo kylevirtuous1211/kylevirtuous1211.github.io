@@ -63,7 +63,7 @@ test('homepage sections come in their designed order', async ({ page }) => {
     '👀 Who is this guy?',
     '🗺️ Projects that I enjoyed doing',
     '🔭 Ongoing projects',
-    "🌏 When I'm not coding",
+    '🌏 Moments along the way',
   ]);
 });
 
@@ -175,23 +175,23 @@ test('every project card title takes at most two lines, its badge one, and the b
 
 const REEL_LABEL = 'Photos from events, competitions, and the internship';
 
-test('the photo reel shows each of its eleven photos once to a screen reader, with alt text and a caption', async ({ page }) => {
+test('the photo reel shows each of its twelve photos once to a screen reader, with alt text and a caption', async ({ page }) => {
   await page.goto('/');
   const reel = page.getByRole('region', { name: REEL_LABEL });
   const photos = reel.getByRole('img');
-  await expect(photos).toHaveCount(11);
+  await expect(photos).toHaveCount(12);
   for (const alt of await photos.evaluateAll(images => images.map(image => image.getAttribute('alt')))) {
     expect(alt?.trim().length ?? 0, 'alt text').toBeGreaterThan(20);
   }
-  const strips = page.locator('#not-coding .strip');
+  const strips = page.locator('#moments .strip');
   await expect(strips).toHaveCount(2);
   // The second strip only closes the loop: hidden from screen readers and keyboards, its images alt-less.
   const copy = strips.nth(1);
   await expect(copy).toHaveAttribute('aria-hidden', 'true');
   await expect(copy).toHaveAttribute('inert', '');
-  expect(await copy.locator('img').evaluateAll(images => images.map(image => image.getAttribute('alt')))).toEqual(Array(11).fill(''));
+  expect(await copy.locator('img').evaluateAll(images => images.map(image => image.getAttribute('alt')))).toEqual(Array(12).fill(''));
   const captions = await strips.nth(0).locator('figcaption').allTextContents();
-  expect(captions).toHaveLength(11);
+  expect(captions).toHaveLength(12);
   expect(await copy.locator('figcaption').allTextContents()).toEqual(captions);
 });
 
@@ -219,7 +219,7 @@ test('the photo reel loops without a seam: the copy starts one gap after the las
 
 test('neighboring photos in the reel never lean the same way, where the loop starts over included', async ({ page }) => {
   await page.goto('/');
-  const angles = await page.locator('#not-coding .strip').first().locator('.polaroid').evaluateAll(cards =>
+  const angles = await page.locator('#moments .strip').first().locator('.polaroid').evaluateAll(cards =>
     cards.map(card => {
       const transform = getComputedStyle(card).transform;
       if (transform === 'none') return 0;
@@ -310,11 +310,11 @@ test('every reel photo keeps its shape and fits the screen, its caption under it
   test.skip(testInfo.project.name !== 'desktop', 'The test sweeps its own viewport widths, so one project covers it.');
   await page.goto('/');
   await page.getByRole('button', { name: 'Pause photos' }).click();
-  const cards = page.locator('#not-coding .strip').first().locator('.polaroid');
-  await expect(cards).toHaveCount(11);
+  const cards = page.locator('#moments .strip').first().locator('.polaroid');
+  await expect(cards).toHaveCount(12);
   for (let width = 320; width <= 1440; width += 40) {
     await page.setViewportSize({ width, height: 900 });
-    const viewportWidth = await page.locator('#not-coding .viewport').evaluate(element => element.clientWidth);
+    const viewportWidth = await page.locator('#moments .viewport').evaluate(element => element.clientWidth);
     const measured = await cards.evaluateAll(elements =>
       elements.map(element => {
         const image = element.querySelector('img')!;

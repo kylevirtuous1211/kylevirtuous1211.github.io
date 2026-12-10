@@ -83,6 +83,12 @@ resultImages:
   - image: ../../assets/twinworld/leaderboard.png
     alt: Final-phase leaderboard; kylechen1211 is in fourth place with a final score of 1.53.
     caption: The final-phase leaderboard. kylechen1211 is me.
+  - image: ../../assets/twinworld/certificate.png
+    alt: >-
+      A dark navy ECCV 2026 workshop certificate awarding an Honorable Mention in the TwinWorld Challenge to kylechen1211 for Large-Scale 3D Semantic Gaussian Splatting Reconstruction, with two sponsor logos and the organizer's signature blurred.
+    caption: >-
+      The Honorable Mention certificate from the ECCV 2026 TwinWorld workshop.
+      It says the award recognizes insightful contribution and valuable feedback that helps shape the next iteration of the challenge.
   - image: ../../assets/twinworld/sweep.png
     alt: Scatter plot of pooled mIoU falling as the covering radius grows from 10 to 18 cm; the submitted lattice is circled near the top left.
     caption: >-

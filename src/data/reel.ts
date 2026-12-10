@@ -1,15 +1,16 @@
 import type { ImageMetadata } from 'astro';
-import iyptTeam from '../assets/home/reel/iypt-team.jpg';
-import campusTour from '../assets/home/reel/campus-tour.jpg';
-import spanishFestival from '../assets/home/reel/spanish-festival.jpg';
+import iyptTeam from '../assets/home/reel/iypt-team.webp';
+import campusTour from '../assets/home/reel/campus-tour.webp';
+import spanishFestival from '../assets/home/reel/spanish-festival.webp';
 import walkingWithMazu from '../assets/home/reel/walking-with-mazu.jpg';
-import irishDance from '../assets/home/reel/irish-dance.jpg';
-import aaaiFlag from '../assets/home/reel/aaai-flag.jpg';
+import aaaiFlag from '../assets/home/reel/aaai-flag.webp';
 import aaaiTalk from '../assets/home/reel/aaai-talk.jpg';
-import eurobotTeam from '../assets/home/reel/eurobot-team.jpg';
-import meichuStage from '../assets/home/reel/meichu-stage.jpg';
+import butterflyAward from '../assets/butterfly/award.webp';
+import eurobotTeam from '../assets/home/reel/eurobot-team.webp';
+import meichuStage from '../assets/home/reel/meichu-stage.webp';
 import meichuSelfie from '../assets/home/reel/meichu-selfie.jpg';
-import dalabxTeam from '../assets/home/reel/dalabx-team.jpg';
+import twinworldCertificate from '../assets/twinworld/certificate.png';
+import dalabxTeam from '../assets/home/reel/dalabx-team.webp';
 
 export interface ReelPhoto {
   image: ImageMetadata;
@@ -39,11 +40,6 @@ export const reelPhotos: ReelPhoto[] = [
     caption: '🚶 Walking with Mazu',
   },
   {
-    image: irishDance,
-    alt: 'A crowd of participants stands and crouches close together in a bright room after an NTHU Global Program Irish dance night.',
-    caption: '☘️ Irish dance night, crew',
-  },
-  {
     image: aaaiFlag,
     alt: 'A person holds a purple National Tsing Hua University banner beside large lit-up AAAI letters at the conference where the butterfly project was presented.',
     caption: '🏫 AAAI, flag deployed',
@@ -52,6 +48,11 @@ export const reelPhotos: ReelPhoto[] = [
     image: aaaiTalk,
     alt: 'A speaker with a lanyard talks into a microphone at a podium, a slide on the screen beside them, at the AAAI conference.',
     caption: '🎤 AAAI, our turn to talk',
+  },
+  {
+    image: butterflyAward,
+    alt: 'Kyle, in a white shirt and a lanyard, receives a Second Place certificate from a man in a red plaid shirt in a hotel conference room at the AAAI 2025 NSF HDR Hackathon.',
+    caption: '🦋 Hackathon silver',
   },
   {
     image: eurobotTeam,
@@ -67,6 +68,11 @@ export const reelPhotos: ReelPhoto[] = [
     image: meichuSelfie,
     alt: 'A selfie on a crowded hall floor, teammates leaning in over tables of laptops and cables during the Meichu Hackathon.',
     caption: '💻 Hackathon floor, mid-build',
+  },
+  {
+    image: twinworldCertificate,
+    alt: "A dark navy certificate from the ECCV 2026 TwinWorld workshop awarding kylechen1211, An Kai Chen, an Honorable Mention in the TwinWorld Challenge, with the organizer's signature blurred.",
+    caption: '🏅 ECCV TwinWorld, Honorable Mention',
   },
   {
     image: dalabxTeam,

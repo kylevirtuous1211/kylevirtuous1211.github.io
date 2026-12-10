@@ -137,33 +137,32 @@ dest = "src/assets/home/me-pantheon.jpg"
 crop = [1608, 1058, 4176, 4482]
 max_width = 1050
 
-# The home page's photo reel, Kyle's pick of 2026-12-05: eleven photos from the supplementary pages of the CV (pages 2 to
-# 4, 0-based 1 to 3, all published in public/An_Kai_Chen_Resume.pdf), in the order the reel shows them. Each clip is the photo's own bounding box inset by
-# 0.7 point, so no page shows at an edge, unless its comment says what more it leaves out; each dpi is the embedded
-# image's native resolution, rounded, as for the leaderboard above. The other people in these photos are kept as they
-# are, as in the CV (Kyle, 2026-11-20): Kyle picked these for the home page after being told who is in them.
+# The home page's photo reel, in the order it shows them. Seven are better copies Kyle sent on 2026-12-07 of photos
+# that were clipped from the CV's supplementary pages, stored in ~/Downloads/reel-photos/ as Kyle pasted them (WebP,
+# kept as WebP); three are still clipped from the CV (pages 2 to 4, 0-based 1 to 3, all published in
+# public/An_Kai_Chen_Resume.pdf), each clip the photo's own bounding box inset by 0.7 point at the embedded image's
+# native resolution; two are new: the Butterfly award and the TwinWorld certificate, which the project pages show too.
+# Kyle dropped the Irish dance night photo, the blurriest. The other people in these photos are kept as they are, as
+# in the CV (Kyle, 2026-11-20): Kyle picked these for the home page after being told who is in them.
 
-[[pdf_page]]
-src = "~/Downloads/An_Kai_Chen_Resume_English.pdf"
-dest = "src/assets/home/reel/iypt-team.jpg"
-page = 3
-dpi = 136
-clip = [36.7, 118.7, 300.7, 272.6]
+[[image]]
+src = "~/Downloads/reel-photos/iypt-team.webp"
+dest = "src/assets/home/reel/iypt-team.webp"
 
-[[pdf_page]]
-src = "~/Downloads/An_Kai_Chen_Resume_English.pdf"
-dest = "src/assets/home/reel/campus-tour.jpg"
-page = 3
-dpi = 150
-clip = [329.2, 536.8, 584.2, 676.5]
+# A desk name plate at the right reads "Prof. Dr." and a name too small to read; it is blurred all the same, far from
+# any face.
+[[image]]
+src = "~/Downloads/reel-photos/campus-tour.webp"
+dest = "src/assets/home/reel/campus-tour.webp"
+blur = [
+  [503, 346, 553, 374],  # the name plate, with room for the blur's fade-in ring around it
+]
 
-# The photo only, under the event poster's title.
-[[pdf_page]]
-src = "~/Downloads/An_Kai_Chen_Resume_English.pdf"
-dest = "src/assets/home/reel/spanish-festival.jpg"
-page = 3
-dpi = 141
-clip = [180.8, 569.3, 310.2, 667.6]
+# The photo only, under the event poster's title and inside its lavender frame.
+[[image]]
+src = "~/Downloads/reel-photos/spanish-festival.webp"
+dest = "src/assets/home/reel/spanish-festival.webp"
+crop = [26, 137, 572, 550]
 
 # The photo only, right of the poster's text, left of an Instagram arrow, and above two footprints drawn on the poster.
 [[pdf_page]]
@@ -173,21 +172,9 @@ page = 3
 dpi = 150
 clip = [92.0, 706.6, 159.2, 797.8]
 
-# The group photo at the top of the post only: the text under it names the organizers, and the clip ends above the
-# tallest strokes of the post's script title, which reach about 4 points up into the photo.
-[[pdf_page]]
-src = "~/Downloads/An_Kai_Chen_Resume_English.pdf"
-dest = "src/assets/home/reel/irish-dance.jpg"
-page = 3
-dpi = 140
-clip = [22.7, 536.6, 161.6, 580.5]
-
-[[pdf_page]]
-src = "~/Downloads/An_Kai_Chen_Resume_English.pdf"
-dest = "src/assets/home/reel/aaai-flag.jpg"
-page = 1
-dpi = 125
-clip = [236.0, 130.2, 560.3, 270.3]
+[[image]]
+src = "~/Downloads/reel-photos/aaai-flag.webp"
+dest = "src/assets/home/reel/aaai-flag.webp"
 
 [[pdf_page]]
 src = "~/Downloads/An_Kai_Chen_Resume_English.pdf"
@@ -196,19 +183,31 @@ page = 1
 dpi = 142
 clip = [54.1, 356.6, 231.0, 499.1]
 
-[[pdf_page]]
-src = "~/Downloads/An_Kai_Chen_Resume_English.pdf"
-dest = "src/assets/home/reel/eurobot-team.jpg"
-page = 2
-dpi = 135
-clip = [187.4, 113.1, 432.9, 315.0]
+# Kyle receiving the Butterfly hackathon's second place certificate. The screen behind shows the winners slide, whose
+# team and member names run to the photo's right edge, where a blur fades out and leaves them legible, so the crop
+# ends at the presenter's right shoulder (x 604), past which the slide holds only names. What is left of the slide, a
+# QR code and the first letters of two lines beside the shoulder, is blurred, the letters by a box that reaches past
+# the crop so its fading edge falls outside the photo; a second QR code behind the presenter's
+# head is cut by it and cannot be read, and blurring it would reach his face. The names written in script on the
+# certificate and the presenter's name badge, too small to read here, are blurred as well. Kyle's own badge stays.
+[[image]]
+src = "~/Downloads/reel-photos/butterfly-award.webp"
+dest = "src/assets/butterfly/award.webp"
+crop = [0, 0, 604, 750]
+blur = [
+  [478, 22, 562, 106],  # the QR code above the presenter's head; its bottom edge reaches the tips of his hair
+  [586, 148, 622, 226],  # the first letters of the third place team's lines, beside the shoulder, past the crop
+  [324, 319, 412, 342],  # the names in script on the certificate, between the two pairs of hands
+  [466, 304, 499, 341],  # the presenter's name badge
+]
 
-[[pdf_page]]
-src = "~/Downloads/An_Kai_Chen_Resume_English.pdf"
-dest = "src/assets/home/reel/meichu-stage.jpg"
-page = 2
-dpi = 150
-clip = [318.8, 362.7, 559.8, 533.7]
+[[image]]
+src = "~/Downloads/reel-photos/eurobot-team.webp"
+dest = "src/assets/home/reel/eurobot-team.webp"
+
+[[image]]
+src = "~/Downloads/reel-photos/meichu-stage.webp"
+dest = "src/assets/home/reel/meichu-stage.webp"
 
 [[pdf_page]]
 src = "~/Downloads/An_Kai_Chen_Resume_English.pdf"
@@ -217,26 +216,31 @@ page = 2
 dpi = 150
 clip = [38.8, 362.9, 313.6, 533.6]
 
-# The projected slide in the DALABx photo shows no legible text at the CV's size, but the reel shows it larger, so
-# its text, graphic, icons, and logo are blurred; every box is measured on the rendered output. A box's blur reaches
-# about a quarter of its longer side, so the slide's text is cut into short boxes that overlap by twice their fade-in
-# ring: one long box pulled the wall above into the slide as a gray bar. The two logo boxes reach a few pixels into
-# the edge of two heads, inside their fade-in ring, and change no face.
-[[pdf_page]]
-src = "~/Downloads/An_Kai_Chen_Resume_English.pdf"
-dest = "src/assets/home/reel/dalabx-team.jpg"
-page = 3
-dpi = 146
-clip = [42.0, 320.9, 331.7, 488.2]
+# The TwinWorld Honourable Mention certificate, a PNG export whose EXIF and XMP the import strips. The organizer's
+# signature and printed name are blurred, each box reaching past its strokes by the blur's fade-in ring, which
+# otherwise leaves a ghost of them at the box's edge; "On behalf of the Workshop Organizers" under them stays.
+[[image]]
+src = "~/Downloads/reel-photos/twinworld-certificate.png"
+dest = "src/assets/twinworld/certificate.png"
 blur = [
-  [120, 12, 178, 58],  # the line drawing at the slide's top left
-  [194, 15, 238, 37],  # the slide's title line, in four overlapping pieces
-  [230, 15, 274, 37],
-  [266, 15, 310, 37],
-  [302, 15, 350, 37],
-  [402, 15, 446, 42],  # the icons at the slide's top right
-  [254, 56, 314, 80],  # the logo's frame and its "+", above the two heads beside it
-  [258, 66, 300, 110],  # the logo's letter, between those heads
+  [150, 758, 390, 858],  # the signature and the line under it
+  [207, 845, 320, 872],  # the printed name under the line
+]
+
+# The DALABx team in front of a projected slide. The crop starts 112 px down, below the slide's top strip, which holds
+# a Wi-Fi network name and password, a line drawing, and status icons, and above the tallest head. The slide's logo
+# (a letter and a "+" in a hexagon frame) and the characters under it, between and behind the heads, are blurred, and
+# so is the ID card on a colleague's lanyard, which carries the same logo.
+[[image]]
+src = "~/Downloads/reel-photos/dalabx-team.webp"
+dest = "src/assets/home/reel/dalabx-team.webp"
+crop = [0, 112, 1212, 703]
+blur = [
+  [530, 124, 645, 146],  # the logo frame's top edge, above the two heads
+  [546, 140, 612, 222],  # the logo's letter, between the heads
+  [606, 138, 634, 158],  # the "+", above the right-hand head's hair
+  [573, 231, 610, 258],  # the characters under the logo, its fade-in ring on the edge of a woman's hair
+  [362, 428, 396, 478],  # the ID card on the lanyard of the woman in a lilac shirt
 ]
 
 # Meichu (Meichu Hackathon 2025). The replay video is made by tools/repro/meichu_replay.py (see

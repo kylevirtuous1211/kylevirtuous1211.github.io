@@ -70,6 +70,11 @@ results:
   - label: AUC
     value: '0.975'
     note: local validation, same split; 1.0 would mean every hybrid ranks above every non-hybrid
+resultImages:
+  - image: ../../assets/butterfly/award.webp
+    alt: >-
+      Kyle, in a white shirt and a lanyard, receives a Second Place certificate from a man in a red plaid shirt in a hotel conference room, the winners slide projected behind them.
+    caption: Receiving the Second Place certificate at the AAAI 2025 NSF HDR Hackathon, where my team placed 2nd overall across the three challenges.
 links:
   - label: Code on GitHub
     href: https://github.com/kylevirtuous1211/Hackathon-Butterfly-Hybrid-Detection
