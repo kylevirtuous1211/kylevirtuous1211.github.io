@@ -13,7 +13,7 @@ test('footer links are exact', async ({ page }) => {
 test('project cards follow the collection order and link to their pages', async ({ page }) => {
   await page.goto('/');
   const hrefs = await page.locator('[data-project-card] a').evaluateAll(links => links.map(link => link.getAttribute('href')));
-  const expected = ['/projects/remain/', '/projects/twinworld/', '/projects/eurobot/', '/projects/nchc-3dgs/',
+  const expected = ['/projects/remain/', '/projects/eurobot/', '/projects/twinworld/', '/projects/nchc-3dgs/',
                     '/projects/dalabx/', '/projects/meichu/', '/projects/butterfly/', '/projects/fias/'];
   // An empty grid would match the filtered list trivially; TwinWorld exists, so there is at least one card.
   expect(hrefs.length).toBeGreaterThan(0);

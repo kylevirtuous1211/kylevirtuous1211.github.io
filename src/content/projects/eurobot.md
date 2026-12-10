@@ -5,32 +5,31 @@ cardTitle: Camera vision for a robot
 badge: 🥈 2nd at Eurobot 2026, France
 period: July 2025 to May 2026
 role: Vision developer, 4-person camera team. I built Camera Onboard, SolvePnP, and docking, and helped calibrate the Central Beacon homography.
-order: 3
+order: 2
 thumbnail: ../../assets/eurobot/robot-black-1.jpg
 thumbnailAlt: The team's black robot on the practice table, a touch screen on its front and an ArUco tag on its top.
 disclaimer: >-
   A team project by NTHU DIT Robotics. This page covers the camera team's vision system and the parts of it I built.
 problem: >-
-  In Eurobot 2026, robots score by moving wooden pieces tagged with ArUco markers (printed square ID tags) around a 3 m by 2 m table.
-  The Central Beacon, a camera watching the table, tracks every robot.
-  Camera Onboard, on our robot, measures exactly how far away the next piece is.
+  In Eurobot 2026, robots score by moving and flipping wooden bricks tagged with ArUco markers (printed square ID tags).
+  I worked on Camera Onboard, which tracks each brick's pose while our robot docks, and the Central Beacon, a table camera that tracks the board for dynamic strategy.
 figures:
   - image: ../../assets/eurobot/flow-onboard.jpg
     alt: >-
       Camera Onboard flowchart: the RGB image feeds the Camera Docking Node, which outputs take info, flip info, and the hazelnut's relative pose;
       the depth image feeds the Camera Feedback Node, which outputs the take or put status.
     caption: >-
-      Camera Onboard: the RGB image drives docking (which piece to take, whether to flip it, and its pose relative to the robot),
+      Camera Onboard: the RGB image drives docking (which brick to take, whether to flip it, and its pose relative to the robot),
       and the depth image confirms each take or put.
-      The flowchart calls a piece a hazelnut.
+      The flowchart calls a brick a hazelnut.
     provenance: original
     row: camera-onboard
   - image: ../../assets/eurobot/docking.jpg
     alt: >-
-      Camera Docking: a close-up from the robot's camera of a tagged blue and yellow piece on the table, with the offset (dx, dy, dθ) drawn on it.
+      Camera Docking: a close-up from the robot's camera of a tagged blue and yellow brick on the table, with the offset (dx, dy, dθ) drawn on it.
     caption: >-
-      The offset (dx, dy, dθ) drawn on the piece is its distance and angle from the robot.
-      Docking reads it from the piece's markers in the onboard camera's image.
+      The offset (dx, dy, dθ) drawn on the brick is its distance and angle from the robot.
+      Docking reads it from the brick's markers in the onboard camera's image.
     provenance: original
     row: camera-onboard
   - image: ../../assets/eurobot/flow-beacon.jpg
@@ -59,18 +58,18 @@ demos:
     caption: 🏁 The final, from Planète Sciences' live stream.
 collage:
   - image: ../../assets/eurobot/robot-black-2.jpg
-    alt: The black robot on the practice table, its arm swinging a piece, with the white robot parked in the background.
+    alt: The black robot on the practice table, its arm swinging a brick, with the white robot parked in the background.
     span: tall
   - image: ../../assets/eurobot/robot-black-1.jpg
     alt: The black robot from the front, its touch screen showing the system status, an ArUco tag on its top.
   - image: ../../assets/eurobot/robot-white-2.jpg
-    alt: The white robot, R-06, holding a row of tagged pieces at its base.
+    alt: The white robot, R-06, holding a row of tagged bricks at its base.
   - image: ../../assets/eurobot/robot-white-1.jpg
-    alt: The white robot from the side, its orange arm out and tagged pieces stacked on its front.
+    alt: The white robot from the side, its orange arm out and tagged bricks stacked on its front.
     span: wide
 collageCaption: >-
   Our two robots on the practice table. The ArUco tags on their tops are what the Central Beacon tracks,
-  and the tags on the wooden pieces are what docking lines up with.
+  and the tags on the wooden bricks are what docking lines up with.
 gallery:
   title: 📸 At the competition
   photos:
@@ -93,7 +92,7 @@ gallery:
 hardParts:
   - title: Docking from the robot's own camera
     body: >-
-      I had docking measure a piece's offset from the robot straight from the onboard camera.
+      I had docking measure a brick's offset from the robot straight from the onboard camera.
       The robot knows only roughly where it is on the table, and measuring this way keeps that error out of the final approach.
   - title: Finding the beacon camera's pose from markers
     body: >-

@@ -5,7 +5,7 @@ cardTitle: 3D city from drone photos
 badge: 🏅 4th at ECCV 2026 Challenge
 period: Summer 2026
 role: 'Solo entry. I did every step: drone photos in, rendered views and labeled 3D points out.'
-order: 2
+order: 3
 thumbnail: ../../assets/twinworld/renders.png
 thumbnailAlt: Drone photos of three city scenes above my renders of the same views.
 thumbnailFit: contain
