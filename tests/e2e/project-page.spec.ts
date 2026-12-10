@@ -124,8 +124,8 @@ test('the first figure loads eagerly and later images lazily', async ({ page }) 
 test('every image is served as WebP or AVIF and fully loads', async ({ page }) => {
   await page.goto('/projects/twinworld/');
   const images = page.locator('main img');
-  // Figure, two demos, and three result images.
-  await expect(images).toHaveCount(6);
+  // Figure, two demos, and four result images.
+  await expect(images).toHaveCount(7);
   for (const image of await images.all()) {
     await image.scrollIntoViewIfNeeded();
     await expect(image).toHaveJSProperty('complete', true);

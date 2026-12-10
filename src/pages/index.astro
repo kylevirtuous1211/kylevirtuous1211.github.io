@@ -5,7 +5,7 @@ import Hero from '../components/Hero.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import Pill from '../components/Pill.astro';
 import PhotoReel from '../components/PhotoReel.astro';
-import { funFact, intro, introFacts, notCoding, ongoingProjects, researchInterests } from '../data/site';
+import { funFact, intro, introFacts, ongoingProjects, researchInterests } from '../data/site';
 import { reelPhotos } from '../data/reel';
 import { keepLastWordWithPrevious } from '../last-word';
 
@@ -52,17 +52,8 @@ const projects = (await getCollection('projects')).sort((first, second) => first
       </ul>
     </section>
 
-    <section id="not-coding" class="block" aria-labelledby="not-coding-heading">
-      <h2 id="not-coding-heading">🌏 When I'm not coding</h2>
-      <ul class="pills">
-        {
-          notCoding.map(label => (
-            <li>
-              <Pill label={label} />
-            </li>
-          ))
-        }
-      </ul>
+    <section id="moments" class="block" aria-labelledby="moments-heading">
+      <h2 id="moments-heading">🌏 Moments along the way</h2>
       <PhotoReel photos={reelPhotos} label="Photos from events, competitions, and the internship" />
     </section>
   </main>
@@ -145,14 +136,5 @@ const projects = (await getCollection('projects')).sort((first, second) => first
       grid-template-columns: subgrid;
       align-items: center;
     }
-  }
-
-  .pills {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.6rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
   }
 </style>
