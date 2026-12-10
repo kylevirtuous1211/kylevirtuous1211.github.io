@@ -2,7 +2,7 @@
 title: ECCV 2026 TwinWorld Challenge
 emoji: 🏛️
 cardTitle: 3D city from drone photos
-badge: 🏅 ECCV 2026 Challenge · 4th of 21, solo
+badge: 🏅 4th at ECCV 2026 Challenge
 period: Summer 2026
 role: 'Solo entry. I did every step: drone photos in, rendered views and labeled 3D points out.'
 order: 2
@@ -68,8 +68,8 @@ hardParts:
       A validator also checks each archive against the organizers' dummy submission before upload.
 results:
   - label: Final placing
-    value: 4th of 21
-    note: teams in the final phase; final score 1.53
+    value: 4th
+    note: Honorable Mention; final score 1.53
   - label: Rendering
     value: 19.95 dB
     note: PSNR, how close my renders are to the reference photos

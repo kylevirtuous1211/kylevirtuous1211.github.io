@@ -2,7 +2,7 @@
 title: 'FIAS: Explainable Fitness Form Feedback'
 emoji: 🏋️
 cardTitle: Webcam exercise form coach
-badge: 🏅 NTHU CS · Honorable Mention
+badge: 🏅 NTHU CS Honorable Mention
 period: March 2025 to January 2026
 role: Core developer on a team of 3; for an NTHU undergraduate project, I built the training and cross-view study, Grad-CAM, the LLM coach, and the demos.
 order: 8

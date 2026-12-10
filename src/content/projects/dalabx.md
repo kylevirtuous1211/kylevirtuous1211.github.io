@@ -2,7 +2,7 @@
 title: Wafer Defects at DALABx
 emoji: 🏭
 cardTitle: Software and AI at a startup
-badge: 💼 Startup internship · 2025 to 2026
+badge: 💼 Startup intern, 2025 to 2026
 period: September 2025 to June 2026
 role: Software and AI engineering intern; I worked on the backend, then built the defect detector.
 order: 5

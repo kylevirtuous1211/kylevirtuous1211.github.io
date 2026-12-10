@@ -2,7 +2,7 @@
 title: '2025 AAAI NSF HDR Hackathon: Hybrid Butterflies'
 emoji: 🦋
 cardTitle: Spotting hybrid butterflies
-badge: 🥈 NSF HDR Hackathon 2025 · 2nd overall
+badge: 🥈 2nd overall, AAAI Hackathon
 period: January 2025
 role: Main developer, with 2 teammates assisting.
 order: 7
