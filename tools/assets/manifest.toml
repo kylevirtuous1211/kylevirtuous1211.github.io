@@ -41,13 +41,14 @@
 # past its page, or is on a page left out is refused the same way. Each error names the entry by its table and its
 # dest.
 
-# The one-page resume Kyle sends to Google, exported from Canva: the old CV's photo and score-report pages are not
-# published. The import deletes its phone number. The title, in place of Canva's design name, is a wording the agent
-# proposed on 2026-11-17, which Kyle did not object to.
+# The one-page resume Kyle sends to Google, from the Canva copy made for the site without its phone number, so the
+# email is centered on its own line (deleting the number from the Google export left the email off center). The
+# title, in place of Canva's design name, is a wording the agent proposed on 2026-11-17, which Kyle did not object to.
 [[cv]]
-src = "~/Downloads/An_Kai_Chen_Resume_Google.pdf"
+src = "~/Downloads/An_Kai_Chen_Resume_Website.pdf"
 dest = "public/An_Kai_Chen_Resume.pdf"
 title = "An Kai Chen Resume"
+has_phone = false
 
 # TwinWorld (ECCV 2026 TwinWorld Challenge), figures from the public repo.
 [[image]]
