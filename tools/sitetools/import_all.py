@@ -84,7 +84,14 @@ def _pdf_page(entry: dict, src: Path, dest: Path) -> None:
 
 
 def _cv(entry: dict, src: Path, dest: Path) -> None:
-    redact_phone(src, dest, pages=entry.get("pages"), title=entry.get("title"), redact=entry.get("redact"))
+    redact_phone(
+        src,
+        dest,
+        pages=entry.get("pages"),
+        title=entry.get("title"),
+        redact=entry.get("redact"),
+        has_phone=entry.get("has_phone", True),
+    )
 
 
 def _document(entry: dict, src: Path, dest: Path) -> None:
@@ -106,7 +113,7 @@ ENTRY_OPTIONS: dict[str, frozenset[str]] = {
     "image": frozenset({"max_width", "crop", "flip", "blur"}),
     "video": frozenset({"start_s", "duration_s", "max_width", "max_mb", "poster_s", "boomerang", "crop"}),
     "pdf_page": frozenset({"page", "dpi", "clip", "blur"}),
-    "cv": frozenset({"pages", "title", "redact"}),
+    "cv": frozenset({"pages", "title", "redact", "has_phone"}),
     "document": frozenset(),
 }
 
@@ -118,7 +125,7 @@ def _entry_name(kind: str, entry: dict) -> str:
 
 def _check_entry(kind: str, entry: dict) -> None:
     """Refuse an entry without `src` or `dest`, with an option its table does not take (ENTRY_OPTIONS), or with a
-    `blur` that is not a list of boxes or a `redact` that is not a list of areas. Each box's and each area's numbers,
+    `blur` that is not a list of boxes, a `redact` that is not a list of areas, or a `has_phone` that is not a boolean. Each box's and each area's numbers,
     and whether it is inside its image or page, are checked on import."""
     name = _entry_name(kind, entry)
     missing = [key for key in ("src", "dest") if key not in entry]
@@ -134,6 +141,8 @@ def _check_entry(kind: str, entry: dict) -> None:
     redact = entry.get("redact", [])
     if not isinstance(redact, list) or not all(isinstance(area, list) for area in redact):
         raise ValueError(f"{name}: redact must be a list of areas, each [page, left, top, right, bottom], not {redact!r}")
+    if not isinstance(entry.get("has_phone", True), bool):
+        raise ValueError(f"{name}: has_phone must be true or false, not {entry['has_phone']!r}")
 
 
 def _outputs(kind: str, dest: Path) -> list[Path]:

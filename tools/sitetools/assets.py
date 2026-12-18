@@ -719,6 +719,7 @@ def redact_phone(
     pages: list[int] | None = None,
     title: str | None = None,
     redact: list[list[float]] | None = None,
+    has_phone: bool = True,
 ) -> int:
     """Remove phone numbers (see phone_spans) from the text, links, metadata, bookmarks, and the text a tagged PDF keeps
     for screen readers; return how many.
@@ -731,7 +732,8 @@ def redact_phone(
     With `pages` (0-based page indexes), only those pages are kept (`_keep_pages`), so a page left out is never
     published, not even the parts of it that later steps would remove. The metadata in CV_DROPPED_METADATA is emptied too. With `title`, the saved file's
     title (which a browser's tab shows) is `title`, not the source's (Canva writes its design's name there), and the
-    file has no XMP packet, which would keep the old title as its dc:title. The saved
+    file has no XMP packet, which would keep the old title as its dc:title. A source without a phone number is refused, since the number may be in a form
+    phone_spans misses, unless `has_phone` is False: a copy made for the site without one. The saved
     file is re-read and refused if any phone pattern, a tel: link, or the digits in $SITETOOLS_PHONE_DIGITS (when set)
     remain.
     """
@@ -756,7 +758,7 @@ def redact_phone(
             # Keep images (e.g. a headshot) intact; only the text under the phone rects is removed.
             page.apply_redactions(images=pymupdf.PDF_REDACT_IMAGE_NONE)
 
-        if count == 0:
+        if count == 0 and has_phone:
             raise ValueError(f"no phone number found in {src_pdf}")
 
         clean_metadata = {

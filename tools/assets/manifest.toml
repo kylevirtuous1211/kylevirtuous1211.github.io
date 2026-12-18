@@ -28,8 +28,9 @@
 #               and image pixels deleted (a date of birth on a scanned certificate), the page 0-based in the
 #               source and the box in PDF points from its top left; the output is refused if an image under
 #               an area still holds more than one color there;
+#               has_phone (true; false for a source made without a phone number, which is otherwise refused);
 #               phone numbers that sitetools.assets.phone_spans finds are redacted from the
-#               text, links, and metadata, and the Keywords metadata (Canva's design IDs) is emptied.
+#               text, links, and metadata, and the Keywords and Author metadata are emptied.
 #               Set SITETOOLS_PHONE_DIGITS to the real number (never commit it) to also refuse any
 #               output that still holds those digits in another format.
 # [[document]]  src, dest; a PDF copied unchanged (e.g. a factsheet to public/files/...), refused if it

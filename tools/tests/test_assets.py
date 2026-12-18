@@ -1568,6 +1568,27 @@ def test_import_all_names_the_cv_entry_whose_redact_is_not_a_list_of_areas_on_it
     assert not (tmp_path / "out" / "cv.pdf").exists()
 
 
+def test_import_all_publishes_a_cv_made_without_a_phone_only_when_its_entry_says_it_has_none(tmp_path):
+    src = make_pdf(tmp_path / "site-copy.pdf", ["AN KAI CHEN", "kylechen.ankai@gmail.com"])
+    lines = ["[[cv]]", f"src = {json.dumps(str(src))}", 'dest = "out/cv.pdf"']
+    refused = run_import_all(tmp_path, lines, check=False)
+    assert refused.returncode != 0
+    assert "no phone number found" in refused.stderr
+    assert not (tmp_path / "out" / "cv.pdf").exists()
+    run_import_all(tmp_path, [*lines, "has_phone = false"])
+    with pymupdf.open(tmp_path / "out" / "cv.pdf") as published:
+        assert "kylechen.ankai@gmail.com" in published[0].get_text()
+
+
+def test_import_all_names_the_cv_entry_whose_has_phone_is_not_true_or_false(tmp_path):
+    src = make_pdf(tmp_path / "site-copy.pdf", ["AN KAI CHEN"])
+    lines = ["[[cv]]", f"src = {json.dumps(str(src))}", 'dest = "out/cv.pdf"', 'has_phone = "no"']
+    result = run_import_all(tmp_path, lines, check=False)
+    assert result.returncode != 0
+    assert "[[cv]] entry out/cv.pdf" in result.stderr
+    assert "has_phone must be true or false" in result.stderr
+
+
 def test_import_all_gives_the_cv_the_title_its_entry_names(tmp_path):
     cv_src = tmp_path / "cv.pdf"
     document = pymupdf.open()
