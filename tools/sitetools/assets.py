@@ -92,8 +92,9 @@ MAX_PHONE_GROUPS = 10
 # phone number, whatever its digits.
 DECIMAL_NUMBER = re.compile(r"\(?\d+\.\d+\)?", re.ASCII)
 # Metadata the CV import always empties: Canva writes the IDs of the designs a PDF was made from into Keywords, and
-# an ID can lead to the design itself, which still holds what the redaction removes.
-CV_DROPPED_METADATA = frozenset({"keywords"})
+# an ID can lead to the design itself, which still holds what the redaction removes; it writes the exporting account's
+# name into Author, which the published-media check refuses unless it is the site's author.
+CV_DROPPED_METADATA = frozenset({"keywords", "author"})
 # The color of the box drawn over each area the [[cv]] import's `redact` option deletes: black, which a reader knows as
 # a redaction, so a blanked field is not mistaken for an empty one.
 REDACTION_FILL = (0, 0, 0)
@@ -544,7 +545,7 @@ def _contains_known_phone(text: str) -> bool:
 def _strip_phones(text: str) -> str:
     for start, end in reversed(phone_spans(text)):
         text = text[:start] + text[end:]
-    return text.strip()
+    return text.strip(" |")
 
 
 def _scrub_outline(document: pymupdf.Document) -> None:
@@ -563,6 +564,20 @@ def _scrub_outline(document: pymupdf.Document) -> None:
             continue
         scrubbed.append([level, remaining or "Contact", page_number, *rest])
     document.set_toc(scrubbed)
+
+
+_STRUCTURE_TEXT_KEYS = ("T", "E", "Alt", "ActualText")
+
+
+def _scrub_structure_text(document: pymupdf.Document) -> None:
+    """Remove phone numbers from the text a tagged PDF keeps for screen readers outside its pages (see
+    _STRUCTURE_TEXT_KEYS)."""
+    for xref in range(1, document.xref_length()):
+        for key in _STRUCTURE_TEXT_KEYS:
+            kind, value = document.xref_get_key(xref, key)
+            if kind != "string" or not _contains_phone(value):
+                continue
+            document.xref_set_key(xref, key, pymupdf.get_pdf_str(_strip_phones(value)))
 
 
 def _scrub_annotations(page: pymupdf.Page) -> None:
@@ -705,7 +720,8 @@ def redact_phone(
     title: str | None = None,
     redact: list[list[float]] | None = None,
 ) -> int:
-    """Remove phone numbers (see phone_spans) from the text, links, and metadata; return how many.
+    """Remove phone numbers (see phone_spans) from the text, links, metadata, bookmarks, and the text a tagged PDF keeps
+    for screen readers; return how many.
 
     With `redact`, a list of areas [page, left, top, right, bottom] (the page 0-based in the source, the box in PDF
     points from its top left), each area is blacked out first, and its text, the line art it covers, and the pixels of
@@ -757,6 +773,7 @@ def redact_phone(
             document.del_xml_metadata()
 
         _scrub_outline(document)
+        _scrub_structure_text(document)
 
         if _contains_phone("".join(page.get_text() for page in document)):
             raise ValueError("phone number still present in the page text after redaction")

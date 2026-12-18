@@ -108,6 +108,28 @@ def test_redact_phone_removes_the_number_but_keeps_the_email(tmp_path):
     assert "kylechen.ankai@gmail.com" in text
 
 
+def test_redact_phone_removes_the_number_from_the_text_a_tagged_pdf_keeps_for_screen_readers(tmp_path):
+    """Canva's tagged export repeats a heading's text in its structure element (/T, /E, /Alt, /ActualText), which no
+    page-text check reads."""
+    contact = f"{INTERNATIONAL_MOBILE_WITH_ZERO}  |  kylechen.ankai@gmail.com"
+    src = make_pdf(tmp_path / "cv.pdf", ["AN KAI CHEN", contact])
+    with pymupdf.open(src) as document:
+        quoted = pymupdf.get_pdf_str(contact)
+        element = document.get_new_xref()
+        document.update_object(
+            element, f"<< /Type /StructElem /S /H4 /T {quoted} /E {quoted} /Alt {quoted} /ActualText {quoted} >>"
+        )
+        tree = document.get_new_xref()
+        document.update_object(tree, f"<< /Type /StructTreeRoot /K [ {element} 0 R ] >>")
+        document.xref_set_key(document.pdf_catalog(), "StructTreeRoot", f"{tree} 0 R")
+        document.save(tmp_path / "tagged.pdf")
+
+    assert redact_phone(tmp_path / "tagged.pdf", tmp_path / "out.pdf") == 1
+    saved = every_stream_and_object(tmp_path / "out.pdf")
+    assert not phone_spans(saved)
+    assert saved.count("kylechen.ankai@gmail.com") >= 4
+
+
 def every_stream_and_object(path: Path) -> str:
     """Every object of a saved PDF and every stream in it, decompressed, as text: what the file holds, shown or not."""
     with pymupdf.open(path) as document:
@@ -470,7 +492,7 @@ def test_redact_phone_gives_the_pdf_the_title_it_is_asked_for_and_keeps_none_of_
     document = pymupdf.open()
     page = document.new_page()
     page.insert_text((72, 72), f"AN KAI CHEN {INTERNATIONAL_MOBILE_WITH_ZERO}", fontsize=12)
-    document.set_metadata({"title": "Planted design name", "author": "Kyle Chen"})
+    document.set_metadata({"title": "Planted design name", "author": "Planted Canva account"})
     document.save(src)
     document.close()
 
@@ -478,8 +500,9 @@ def test_redact_phone_gives_the_pdf_the_title_it_is_asked_for_and_keeps_none_of_
 
     with pymupdf.open(tmp_path / "out.pdf") as published:
         assert published.metadata["title"] == "Planted Resume"
-        assert published.metadata["author"] == "Kyle Chen"
-    assert "Planted design name" not in every_stream_and_object(tmp_path / "out.pdf")
+        assert published.metadata["author"] == ""
+    saved = every_stream_and_object(tmp_path / "out.pdf")
+    assert "Planted design name" not in saved and "Planted Canva account" not in saved
 
 
 # An XMP packet whose dc:title is a design's name, as Canva and other editors write one beside the Info dictionary's
