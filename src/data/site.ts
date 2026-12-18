@@ -30,7 +30,7 @@ export const ongoingProjects: OngoingProject[] = [
     label: '📡 SplatServe',
     href: 'https://github.com/kylevirtuous1211/SplatServe-Serving-Live-Feed-Forward-3D-Gaussian-Splatting-to-Many-Users-on-One-GPU',
     description:
-      'I lead the team building SplatServe, our virtualization course project, which now serves live 3D Gaussian splatting to 14 users, up from 4, on one RTX 6000 Ada within a 1 s p95 latency limit, by cutting the work done per update.',
+      "I lead the team building SplatServe, our virtualization course project in my first semester as a master's student, which now serves live 3D Gaussian splatting to 14 users, up from 4, on one RTX 6000 Ada within a 1 s p95 latency limit, by cutting the work done per update.",
   },
   {
     label: '🎌 N2 Daily',

@@ -2,12 +2,12 @@
 title: ECCV 2026 TwinWorld Challenge
 emoji: 🏛️
 cardTitle: 3D city from drone photos
-badge: 🏅 4th at ECCV 2026 Challenge
+badge: 🏅 4th, ECCV 2026 TwinWorld
 period: Summer 2026
 role: "Solo entrant."
 order: 3
 xyz:
-  - "I placed 4th (Honorable Mention, final score 1.53) in the ECCV 2026 TwinWorld Challenge, rebuilding a 3D city block from 12 to 24 drone photos, by building the whole pipeline from photos to rendered views and labeled 3D points."
+  - "I placed 4th (Honorable Mention, final score 1.53) in the ECCV 2026 TwinWorld Challenge, rebuilding each 3D city block from only 12 to 24 drone photos, by building the whole pipeline from photos to rendered views and labeled 3D points."
   - "I raised the F-score against the laser scan from 0.49 to 0.58 and 3D mIoU from 0.12 to 0.34 over my entry built on the released sparse point cloud, while PSNR dipped from 20.42 to 19.95 dB, by seeding three families of 2D Gaussians with a dense multi-view-stereo point cloud and adding the labeled grid below."
   - "I raised my leaderboard semantic score by 0.06, by replacing my labeled surface points with a body-centered cubic grid of similar point count that reaches more ground truth within 10 cm, a metric-tuned change I disclosed to the organizers."
 thumbnail: ../../assets/twinworld/renders.png
@@ -17,7 +17,7 @@ figures:
   - image: ../../assets/twinworld/pipeline.png
     alt: >-
       Pipeline in five columns: the released capture, a dense MVS seed, three separately trained
-      2DGS families (geometry, Gold Coast, rendering), fusion, and the submission of 13 point clouds and 39 images.
+      2DGS families (geometry, Gold Coast, rendering), fusion, and the final entry of 13 point clouds and 39 images.
     caption: "One dense point cloud seeds three separately trained families of 2D Gaussians."
     provenance: original
 demos:
@@ -40,7 +40,7 @@ resultImages:
       A dark navy ECCV 2026 workshop certificate awarding an Honorable Mention in the TwinWorld Challenge to kylechen1211 for Large-Scale 3D Semantic Gaussian Splatting Reconstruction, with two sponsor logos and the organizer's signature blurred.
     caption: "Honorable Mention certificate from the ECCV 2026 TwinWorld workshop."
   - image: ../../assets/twinworld/sweep.png
-    alt: Scatter plot of pooled mIoU falling as the covering radius grows from 10 to 18 cm; the submitted lattice is circled near the top left.
+    alt: Scatter plot of pooled mIoU falling as the covering radius grows from 10 to 18 cm; the lattice in the final entry is circled near the top left.
     caption: "Semantic score against the grid's covering radius from 10 to 18 cm, with my final grid circled."
   - image: ../../assets/twinworld/volume.png
     alt: >-

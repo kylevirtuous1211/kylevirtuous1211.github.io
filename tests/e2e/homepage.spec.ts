@@ -24,7 +24,7 @@ test('each project card shows its thumbnail, title, and badge', async ({ page })
   await page.goto('/');
   const twinWorldCard = page.locator('[data-project-card]').filter({ has: page.locator('a[href="/projects/twinworld/"]') });
   await expect(twinWorldCard).toContainText('3D city from drone photos');
-  await expect(twinWorldCard).toContainText('🏅 4th at ECCV 2026 Challenge');
+  await expect(twinWorldCard).toContainText('🏅 4th, ECCV 2026 TwinWorld');
   await expect(twinWorldCard.locator('img')).toHaveAttribute('alt', /.+/);
 });
 

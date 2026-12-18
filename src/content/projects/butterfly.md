@@ -1,5 +1,5 @@
 ---
-title: '2025 AAAI NSF HDR Hackathon: Hybrid Butterflies'
+title: 'AAAI 2025 NSF HDR Hackathon: Hybrid Butterflies'
 emoji: 🦋
 cardTitle: Spotting hybrid butterflies
 badge: 🥈 2nd overall, AAAI Hackathon
@@ -14,7 +14,7 @@ thumbnailAlt: Six photos of pinned Heliconius wings on gray card, each with the 
 figures:
   - image: ../../assets/diagrams/butterfly.png
     alt: >-
-      Four numbered steps that each photo takes, in training and in the submission.
+      Four numbered steps that each photo takes, in training and in the final entry.
       1, Preprocess: a photo of pinned wings on gray card, drawn as simple shapes, is resized to a square.
       In training, its background turns white.
       2, DINOv2, frozen: the square photo is cut into patches.
