@@ -13,7 +13,6 @@ test('figures that share a row sit side by side on a laptop and stack on a phone
     /^Camera Onboard flowchart/,
     /^Camera Docking/,
     /^Central Beacon flowchart/,
-    /^The table seen from the Central Beacon camera/,
   ];
   for (const { width, sideBySide } of [
     { width: 1280, sideBySide: true },
@@ -28,12 +27,10 @@ test('figures that share a row sit side by side on a laptop and stack on a phone
       );
     expect(boxes.map(box => box.alt).every((alt, index) => expectedAlts[index]?.test(alt))).toBe(true);
     expect(boxes).toHaveLength(expectedAlts.length);
-    const [onboardFlow, docking, beaconFlow, solvePnP] = boxes;
+    const [onboardFlow, docking, beaconFlow] = boxes;
     if (sideBySide) {
       expect(docking.top).toBeCloseTo(onboardFlow.top, 0);
       expect(docking.left).toBeGreaterThan(onboardFlow.right);
-      expect(solvePnP.top).toBeCloseTo(beaconFlow.top, 0);
-      expect(solvePnP.left).toBeGreaterThan(beaconFlow.right);
       expect(beaconFlow.top).toBeGreaterThan(onboardFlow.bottom);
     } else {
       const tops = boxes.map(box => box.top);

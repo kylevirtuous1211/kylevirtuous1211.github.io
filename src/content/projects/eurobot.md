@@ -8,8 +8,8 @@ role: "Vision developer, camera team of 4."
 order: 2
 xyz:
   - "I helped my team place 2nd of 100+ teams at Eurobot 2026 in France, by writing the onboard vision that tracks ArUco-tagged bricks for docking, in C++ with ROS 2 and OpenCV at about 30 FPS on an AMD Ryzen CPU."
-  - "I estimated a brick cluster's center to within 0.5 cm (checked with a ruler), by reading the brick's offset from the robot (dx, dy, dθ) from its ArUco tags with SolvePnP on the onboard camera, where our earlier robots docked on IMU and sensor fusion alone."
-  - "I replaced hand measurement of the Central Beacon camera's height and tilt before every match, by writing a C++ SolvePnP step that runs once at startup and finds the camera's pose from four ArUco markers at known table positions."
+  - "I estimated a brick cluster's center to within 0.5 cm (checked with a ruler), by reading the brick's offset from the robot (dx, dy, dθ) from its ArUco tags with SolvePnP (IPPE square) on the onboard camera, where our earlier robots docked on IMU and sensor fusion alone."
+  - "I helped replace hand measurement of the Central Beacon camera's height and tilt, redone before every match, with a homography calibration from ArUco markers at known table positions that runs once at startup."
   - "I taught PnP (camera pose estimation) online to the younger members of my camera team, and designed a Colab exercise for them to practice it."
 thumbnail: ../../assets/eurobot/robot-black-1.jpg
 thumbnailAlt: The team's black robot on the practice table, a touch screen on its front and an ArUco tag on its top.
@@ -33,14 +33,6 @@ figures:
       and an ArUco localization node, which outputs the poses of the small robots and of the robot.
     caption: "Central Beacon: depth and RGB images give robot poses, region status and score."
     provenance: original
-    row: central-beacon
-  - image: ../../assets/eurobot/pnp.jpg
-    alt: >-
-      The table seen from the Central Beacon camera, with four ArUco markers whose image points (u, v) are matched to their known table positions
-      such as (0.6, 1.4) and (2.4, 0.6), and arrows from each marker back to the camera.
-    caption: "Four ArUco markers at known table positions give the beacon camera's pose with SolvePnP."
-    provenance: original
-    row: central-beacon
 demos:
   - kind: video
     src: /media/eurobot/final.mp4
