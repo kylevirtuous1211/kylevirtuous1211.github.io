@@ -62,6 +62,8 @@ test('homepage sections come in their designed order', async ({ page }) => {
   expect(headings).toEqual([
     '👀 Who is this guy?',
     '🗺️ Projects that I enjoyed doing',
+    '📄 Papers',
+    '📚 Teaching',
     '🔭 Ongoing projects',
     '🌏 Moments along the way',
   ]);

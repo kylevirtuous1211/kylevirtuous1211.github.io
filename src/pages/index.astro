@@ -4,8 +4,18 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/Hero.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import Pill from '../components/Pill.astro';
+import Text from '../components/Text.astro';
 import PhotoReel from '../components/PhotoReel.astro';
-import { funFact, intro, introFacts, ongoingProjects, researchInterests } from '../data/site';
+import {
+  funFact,
+  intro,
+  introFacts,
+  ongoingProjects,
+  papers,
+  researchInterests,
+  teaching,
+  teachingIntro,
+} from '../data/site';
 import { reelPhotos } from '../data/reel';
 import { keepLastWordWithPrevious } from '../last-word';
 
@@ -34,6 +44,35 @@ const projects = (await getCollection('projects')).sort((first, second) => first
       </ul>
     </section>
 
+    <section id="papers" class="block" aria-labelledby="papers-heading">
+      <h2 id="papers-heading">📄 Papers</h2>
+      <ul class="papers">
+        {
+          papers.map(paper => (
+            <li>
+              <a href={paper.href} rel="noopener"><Text text={keepLastWordWithPrevious(paper.title)} /></a>
+              <span class="paper-meta">{paper.authorship}, {paper.venue}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section id="teaching" class="block" aria-labelledby="teaching-heading">
+      <h2 id="teaching-heading">📚 Teaching</h2>
+      <p class="interests"><Text text={keepLastWordWithPrevious(teachingIntro)} /></p>
+      <ul class="ongoing">
+        {
+          teaching.map(item => (
+            <li>
+              <Pill label={item.label} variant="side" />
+              <span class="ongoing-text"><Text text={keepLastWordWithPrevious(item.description)} /></span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
     <section id="ongoing" class="block" aria-labelledby="ongoing-heading">
       <h2 id="ongoing-heading">🔭 Ongoing projects</h2>
       <p class="interests">
@@ -45,7 +84,7 @@ const projects = (await getCollection('projects')).sort((first, second) => first
           ongoingProjects.map(project => (
             <li>
               <Pill label={project.label} href={project.href} variant="side" />
-              <span class="ongoing-text">{keepLastWordWithPrevious(project.description)}</span>
+              <span class="ongoing-text"><Text text={keepLastWordWithPrevious(project.description)} /></span>
             </li>
           ))
         }
@@ -107,6 +146,22 @@ const projects = (await getCollection('projects')).sort((first, second) => first
 
   .interests {
     margin: 0 0 1rem;
+  }
+
+  .papers {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    padding-left: 1.25rem;
+  }
+
+  .papers a {
+    font-weight: 600;
+  }
+
+  .paper-meta {
+    display: block;
+    color: var(--ink-muted);
   }
 
   /* Each pill beside its sentence, the sentences lined up on one edge; on a phone the sentence goes under its pill. */
