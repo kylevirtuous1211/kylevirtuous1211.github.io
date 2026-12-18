@@ -177,11 +177,11 @@ test('every project card title takes at most two lines, its badge one, and the b
 
 const REEL_LABEL = 'Photos from events, competitions, and the internship';
 
-test('the photo reel shows each of its twelve photos once to a screen reader, with alt text and a caption', async ({ page }) => {
+test('the photo reel shows each of its ten photos once to a screen reader, with alt text and a caption', async ({ page }) => {
   await page.goto('/');
   const reel = page.getByRole('region', { name: REEL_LABEL });
   const photos = reel.getByRole('img');
-  await expect(photos).toHaveCount(12);
+  await expect(photos).toHaveCount(10);
   for (const alt of await photos.evaluateAll(images => images.map(image => image.getAttribute('alt')))) {
     expect(alt?.trim().length ?? 0, 'alt text').toBeGreaterThan(20);
   }
@@ -191,9 +191,9 @@ test('the photo reel shows each of its twelve photos once to a screen reader, wi
   const copy = strips.nth(1);
   await expect(copy).toHaveAttribute('aria-hidden', 'true');
   await expect(copy).toHaveAttribute('inert', '');
-  expect(await copy.locator('img').evaluateAll(images => images.map(image => image.getAttribute('alt')))).toEqual(Array(12).fill(''));
+  expect(await copy.locator('img').evaluateAll(images => images.map(image => image.getAttribute('alt')))).toEqual(Array(10).fill(''));
   const captions = await strips.nth(0).locator('figcaption').allTextContents();
-  expect(captions).toHaveLength(12);
+  expect(captions).toHaveLength(10);
   expect(await copy.locator('figcaption').allTextContents()).toEqual(captions);
 });
 
@@ -306,7 +306,7 @@ test('every reel photo keeps its shape and fits the screen, its caption under it
     (element as HTMLElement).style.animationPlayState = 'paused';
   });
   const cards = page.locator('#moments .strip').first().locator('.polaroid');
-  await expect(cards).toHaveCount(12);
+  await expect(cards).toHaveCount(10);
   for (let width = 320; width <= 1440; width += 40) {
     await page.setViewportSize({ width, height: 900 });
     const viewportWidth = await page.locator('#moments .viewport').evaluate(element => element.clientWidth);

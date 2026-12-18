@@ -164,24 +164,9 @@ src = "~/Downloads/reel-photos/spanish-festival.webp"
 dest = "src/assets/home/reel/spanish-festival.webp"
 crop = [26, 137, 572, 550]
 
-# The photo only, right of the poster's text, left of an Instagram arrow, and above two footprints drawn on the poster.
-[[pdf_page]]
-src = "~/Downloads/An_Kai_Chen_Resume_English.pdf"
-dest = "src/assets/home/reel/walking-with-mazu.jpg"
-page = 3
-dpi = 150
-clip = [92.0, 706.6, 159.2, 797.8]
-
 [[image]]
 src = "~/Downloads/reel-photos/aaai-flag.webp"
 dest = "src/assets/home/reel/aaai-flag.webp"
-
-[[pdf_page]]
-src = "~/Downloads/An_Kai_Chen_Resume_English.pdf"
-dest = "src/assets/home/reel/aaai-talk.jpg"
-page = 1
-dpi = 142
-clip = [54.1, 356.6, 231.0, 499.1]
 
 # Kyle receiving the Butterfly hackathon's second place certificate. The screen behind shows the winners slide, whose
 # team and member names run to the photo's right edge, where a blur fades out and leaves them legible, so the crop

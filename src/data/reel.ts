@@ -2,9 +2,7 @@ import type { ImageMetadata } from 'astro';
 import iyptTeam from '../assets/home/reel/iypt-team.webp';
 import campusTour from '../assets/home/reel/campus-tour.webp';
 import spanishFestival from '../assets/home/reel/spanish-festival.webp';
-import walkingWithMazu from '../assets/home/reel/walking-with-mazu.jpg';
 import aaaiFlag from '../assets/home/reel/aaai-flag.webp';
-import aaaiTalk from '../assets/home/reel/aaai-talk.jpg';
 import butterflyAward from '../assets/butterfly/award.webp';
 import eurobotTeam from '../assets/home/reel/eurobot-team.webp';
 import meichuStage from '../assets/home/reel/meichu-stage.webp';
@@ -22,7 +20,7 @@ export const reelPhotos: ReelPhoto[] = [
   {
     image: iyptTeam,
     alt: "A physics team in dark suits stands on a stage holding Taiwan's flag and a Chinese Taipei sign at the IYPT physics tournament.",
-    caption: '🥈 IYPT, suits required',
+    caption: '🥈 IYPT opening ceremony',
   },
   {
     image: campusTour,
@@ -32,22 +30,12 @@ export const reelPhotos: ReelPhoto[] = [
   {
     image: spanishFestival,
     alt: 'A large group smiles in a classroom, with dancers projected on the screen behind them, at an NTHU Global Program Spanish festival workshop.',
-    caption: '💃 Spanish dance, class photo',
-  },
-  {
-    image: walkingWithMazu,
-    alt: 'Walkers pose on a town street in front of old shopfronts on Walking with Mazu, a two-day walk through Changhua, Yuanlin, and Taichung.',
-    caption: '🚶 Walking with Mazu',
+    caption: '💃 Spanish dance, lovely participants',
   },
   {
     image: aaaiFlag,
     alt: 'A person holds a purple National Tsing Hua University banner beside large lit-up AAAI letters at the conference where the butterfly project was presented.',
     caption: '🏫 AAAI, flag deployed',
-  },
-  {
-    image: aaaiTalk,
-    alt: 'A speaker with a lanyard talks into a microphone at a podium, a slide on the screen beside them, at the AAAI conference.',
-    caption: '🎤 AAAI, our turn to talk',
   },
   {
     image: butterflyAward,
@@ -61,7 +49,7 @@ export const reelPhotos: ReelPhoto[] = [
   },
   {
     image: meichuStage,
-    alt: 'Six teammates on a stage hold a first place certificate in front of the Meichu Hackathon banner, after winning its Maker Track.',
+    alt: 'Five teammates and a man in a suit on a stage hold a first place certificate in front of the Meichu Hackathon banner, after winning its Maker Track.',
     caption: '🏆 Meichu, first place',
   },
   {
