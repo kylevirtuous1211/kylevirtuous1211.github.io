@@ -8,7 +8,6 @@ tests/dist/dist-guards.spec.ts check that every PDF the built site serves is a b
 
 import re
 import subprocess
-import tomllib
 from pathlib import Path
 
 import pymupdf
@@ -19,11 +18,9 @@ from sitetools.assets import (
     CV_DROPPED_METADATA,
     KNOWN_PHONE_DIGITS_ENV,
     _contains_known_phone,
-    image_pixels_under,
     phone_spans,
     readable_pdf_text,
 )
-from sitetools.import_all import DEFAULT_MANIFEST
 from sitetools.media_metadata import media_kind
 from sitetools.privacy import (
     PRIVATE_WORDS_ENV,
@@ -51,18 +48,12 @@ LINE_SPANNING_PHONE_PATTERNS = (
 )
 
 
-# Kyle's decision of 2026-11-20 (page 1 alone from 2026-11-17): the CV is published whole, its four pages, with the
-# date of birth and the registration number on each of page 3's two score reports deleted by the [[cv]] entry's
-# `redact` areas, since they are in images, which no text check reads. Neither may show in what the CV says either:
-# a date of birth, by its label or as a full date with its day, and an exam's registration number, by its label or
-# as a long number. A full date is written the Western way ("01/02/2003", "1 Feb 2003") or the
-# CJK way, as a zh-TW certificate writes one: year, month, and day marked by 年, 月, and 日 (or 號), the year in the
-# Western era or the ROC era (民國92年 is 2003); `\d` also reads fullwidth digits.
-CV_PAGES = 4
-# The page with the score reports (0-based) and the four fields deleted on it: each report's date of birth and
-# registration number.
-SCORE_REPORT_PAGE = 2
-REDACTED_FIELDS = 4
+# The CV is the one-page resume Kyle sends to Google, without the old CV's photo and score-report pages. It still may
+# not say a date of birth, by its label or as a full date with its day, or an exam's registration number, by its label
+# or as a long number. A full date is written the Western way ("01/02/2003", "1 Feb 2003") or the CJK way, as a zh-TW
+# certificate writes one: year, month, and day marked by 年, 月, and 日 (or 號), the year in the Western era or the ROC
+# era (民國92年 is 2003); `\d` also reads fullwidth digits.
+CV_PAGES = 1
 MONTH = r"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?"
 DATE_OF_BIRTH_LIKE = re.compile(
     r"birth|\bD\.?\s?O\.?\s?B\b|生日|出生"
@@ -155,39 +146,18 @@ def test_the_published_cv_has_the_title_its_entry_sets():
     assert title == CV_TITLE
 
 
-def test_the_published_cv_has_its_four_pages_and_says_no_date_of_birth_or_registration_number():
+def test_the_published_cv_has_its_one_page_and_says_no_date_of_birth_or_registration_number():
     with pymupdf.open(REPO_ROOT / CV) as document:
         pages = document.page_count
         text = cv_shown_text(document)
-        # Every image in the file is one a page shows: no copy of a score report from before its redaction stayed
-        # behind as an unused object.
+        # Every image in the file is one a page shows: nothing from the source stayed behind as an unused object.
         page_images = {image[0] for page in document for image in page.get_images(full=True)}
         image_objects = {
             xref for xref in range(1, document.xref_length()) if document.xref_get_key(xref, "Subtype")[1] == "/Image"
         }
     assert pages == CV_PAGES
-    assert page_images and image_objects == page_images
+    assert image_objects == page_images
     assert personal_detail_problems(text) == []
-
-
-def cv_redact_areas() -> list[list[float]]:
-    """The `redact` areas of the manifest's one [[cv]] entry, which publishes CV."""
-    with DEFAULT_MANIFEST.open("rb") as handle:
-        entries = [entry for entry in tomllib.load(handle)["cv"] if entry["dest"] == CV]
-    assert len(entries) == 1 and "pages" not in entries[0]
-    return entries[0].get("redact", [])
-
-
-def test_the_published_cv_holds_no_pixel_of_the_score_report_fields_its_entry_deletes():
-    # A box drawn over a field would hide it in a viewer and leave it in the file, where anyone can lift it out:
-    # the image under each area must itself be blank there. Where each area sits on its field was checked by eye
-    # (tools/assets/REVIEW.md); this checks that each one still covers part of a score report and deleted it.
-    areas = cv_redact_areas()
-    assert len(areas) == REDACTED_FIELDS and {area[0] for area in areas} == {SCORE_REPORT_PAGE}
-    with pymupdf.open(REPO_ROOT / CV) as document:
-        found = [image_pixels_under(document[area[0]], pymupdf.Rect(area[1:])) for area in areas]
-    assert all(len(images) == 1 for images in found)
-    assert [blank for images in found for _xref, blank in images] == [True] * REDACTED_FIELDS
 
 
 def test_the_cv_check_finds_a_date_of_birth_and_a_registration_number_however_they_are_written():

@@ -40,21 +40,13 @@
 # past its page, or is on a page left out is refused the same way. Each error names the entry by its table and its
 # dest.
 
-# All four pages (Kyle, 2026-11-20; page 1 alone from 2026-11-17). Page 3's two English test score reports each show
-# a date of birth and a registration number, which the four `redact` areas delete. The other people in the photos of
-# pages 2 to 4 (teammates, coworkers, event groups, officials) are kept as they are (Kyle, 2026-11-20).
-# The title, in place of Canva's design name, is a wording the agent proposed on 2026-11-17, which Kyle did not
-# object to.
+# The one-page resume Kyle sends to Google, exported from Canva: the old CV's photo and score-report pages are not
+# published. The import deletes its phone number. The title, in place of Canva's design name, is a wording the agent
+# proposed on 2026-11-17, which Kyle did not object to.
 [[cv]]
-src = "~/Downloads/An_Kai_Chen_Resume_English.pdf"
+src = "~/Downloads/An_Kai_Chen_Resume_Google.pdf"
 dest = "public/An_Kai_Chen_Resume.pdf"
 title = "An Kai Chen Resume"
-redact = [
-    [2, 76.8, 680.6, 98.9, 688.1],  # TOEFL ITP report: registration number
-    [2, 113.3, 680.6, 144.0, 688.1],  # TOEFL ITP report: date of birth
-    [2, 355.2, 673.4, 393.1, 681.1],  # TOEIC certificate: date of birth
-    [2, 354.7, 697.4, 389.3, 705.8],  # TOEIC certificate: registration number
-]
 
 # TwinWorld (ECCV 2026 TwinWorld Challenge), figures from the public repo.
 [[image]]
