@@ -155,13 +155,12 @@ test('eurobot page leads with Kyle\'s own subsystems', async ({ page }) => {
   await expect(page.locator('.project-facts')).toContainText('camera team of 4');
 });
 
-test('eurobot role line and the beacon caption match what Kyle approved', async ({ page }) => {
+test('eurobot role line matches what Kyle approved, and the architecture shows only his subsystem', async ({ page }) => {
   await page.goto('/projects/eurobot/');
   await expect(page.locator('.project-facts')).toContainText('Vision developer, camera team of 4.');
-  // Kyle helped calibrate the beacon's homography but did not build its pipeline, so its caption claims nothing.
-  const beacon = page.locator('#architecture figcaption').filter({ hasText: 'Central Beacon:' });
-  await expect(beacon).toHaveCount(1);
-  await expect(beacon).not.toContainText(/\b(I|my)\b/i);
+  // The team built the Central Beacon pipeline, with its YOLO node, and Kyle only helped calibrate its camera, so the
+  // architecture shows Camera Onboard alone (Kyle, 2026-12-18).
+  await expect(page.locator('#architecture')).not.toContainText(/beacon|yolo/i);
 });
 
 test('eurobot shows the robot photo collage, one tall and one wide tile', async ({ page }) => {

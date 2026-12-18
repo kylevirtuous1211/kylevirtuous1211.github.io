@@ -27,12 +27,6 @@ figures:
     caption: "A brick's offset (dx, dy, dθ) from the robot, read from its markers in the onboard camera."
     provenance: original
     row: camera-onboard
-  - image: ../../assets/eurobot/flow-beacon.jpg
-    alt: >-
-      Central Beacon flowchart: depth and RGB images feed a YOLO node, which outputs region status, robbery info, and score,
-      and an ArUco localization node, which outputs the poses of the small robots and of the robot.
-    caption: "Central Beacon: depth and RGB images give robot poses, region status and score."
-    provenance: original
 demos:
   - kind: video
     src: /media/eurobot/final.mp4
