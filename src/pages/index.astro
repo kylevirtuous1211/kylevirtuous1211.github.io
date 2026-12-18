@@ -164,7 +164,8 @@ const projects = (await getCollection('projects')).sort((first, second) => first
     color: var(--ink-muted);
   }
 
-  /* Each pill beside its sentence, the sentences lined up on one edge; on a phone the sentence goes under its pill. */
+  /* Each pill beside its sentence, the sentences lined up on one edge and each pill on its sentence's first line; on a
+     phone the sentence goes under its pill. */
   .ongoing {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -189,7 +190,8 @@ const projects = (await getCollection('projects')).sort((first, second) => first
     .ongoing li {
       grid-column: 1 / -1;
       grid-template-columns: subgrid;
-      align-items: center;
+      column-gap: inherit;
+      align-items: baseline;
     }
   }
 </style>
