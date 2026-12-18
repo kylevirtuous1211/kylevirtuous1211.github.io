@@ -338,6 +338,70 @@ test('every reel photo keeps its shape and fits the screen, its caption under it
   }
 });
 
+// Screens from the narrowest phone to a 2x laptop, each with the pixel density it is sold with, a laptop at 150%
+// zoom, and a small window where the project grid already has three columns.
+const SCREENS = [
+  { width: 320, height: 568, density: 2, isMobile: true },
+  { width: 390, height: 844, density: 3, isMobile: true },
+  { width: 412, height: 915, density: 2.625, isMobile: true },
+  { width: 768, height: 1024, density: 2, isMobile: true },
+  { width: 900, height: 700, density: 1, isMobile: false },
+  { width: 1280, height: 720, density: 1.5, isMobile: false },
+  { width: 1280, height: 800, density: 2, isMobile: false },
+  { width: 1440, height: 900, density: 1, isMobile: false },
+];
+
+test('reel photos and card thumbnails load the smallest file as sharp as the screen shows them', async ({ browser }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'The test opens its own screens, so one project covers it.');
+  for (const screen of SCREENS) {
+    const context = await browser.newContext({
+      viewport: { width: screen.width, height: screen.height },
+      deviceScaleFactor: screen.density,
+      isMobile: screen.isMobile,
+    });
+    const page = await context.newPage();
+    await page.goto('/');
+    const images = page.locator('#moments .strip:first-child img, [data-project-card] img');
+    await expect(images).toHaveCount(18);
+    const measured = await images.evaluateAll(async elements => {
+      const fileWidth = async (url: string) => {
+        const file = new Image();
+        file.src = url;
+        await file.decode();
+        return file.naturalWidth;
+      };
+      return Promise.all(
+        (elements as HTMLImageElement[]).map(async image => {
+          image.loading = 'eager';
+          await image.decode();
+          const candidates = image.srcset
+            .split(',')
+            .map(candidate => Number.parseInt(candidate.trim().split(' ')[1] ?? '', 10))
+            .filter(width => width > 0);
+          return {
+            name: image.closest('figure, a')?.textContent?.trim().slice(0, 40),
+            needed: Number.parseFloat(getComputedStyle(image).width) * devicePixelRatio,
+            loaded: await fileWidth(image.currentSrc),
+            original: await fileWidth(image.src),
+            candidates,
+          };
+        }),
+      );
+    });
+    for (const image of measured) {
+      const name = `"${image.name}" at ${screen.width}px ${screen.density}x`;
+      // Half a CSS pixel of slack: sizes gives a reel photo's width in whole pixels.
+      const slack = screen.density / 2;
+      expect(image.candidates.length, `${name}: one file for every screen`).toBeGreaterThan(1);
+      const enough = image.candidates.filter(width => width >= image.needed - slack);
+      const best = enough.length > 0 ? Math.min(...enough) : Math.max(...image.candidates);
+      expect(image.loaded, `${name}: blurry`).toBeGreaterThanOrEqual(Math.min(image.needed, image.original) - slack);
+      expect(image.loaded, `${name}: not the smallest file as sharp as it shows, of ${image.candidates}`).toBe(best);
+    }
+    await context.close();
+  }
+});
+
 // Thumbnails that are labeled figures, not photos: a 16:9 crop cuts their labels.
 const FIGURE_THUMBNAILS = ['remain', 'twinworld', 'dalabx'];
 
