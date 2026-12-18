@@ -10,6 +10,18 @@ interface Props {
 
 const { photos, label } = Astro.props;
 const SECONDS_PER_PHOTO = 6;
+// The photo heights --reel-height sets below, in CSS pixels: 13rem, and 10rem on a narrow screen.
+const REEL_HEIGHT = 208;
+const NARROW_REEL_HEIGHT = 160;
+const ratioOf = (photo: ReelPhoto) => photo.image.width / photo.image.height;
+const shownWidth = (photo: ReelPhoto, height: number) => Math.round(height * ratioOf(photo));
+// Whole multiples of the shown width: a file a pixel short of 2x is skipped on a 2x screen for the next size up.
+const widthsOf = (photo: ReelPhoto) =>
+  [REEL_HEIGHT, NARROW_REEL_HEIGHT].flatMap(height => [1, 2, 3].map(density => density * shownWidth(photo, height)));
+// The img's width rule below: a wide photo on a narrow phone shrinks to the screen.
+const sizesOf = (photo: ReelPhoto) =>
+  `(max-width: 36rem) min(${shownWidth(photo, NARROW_REEL_HEIGHT)}px, calc(100vw - 4.5rem)), ` +
+  `min(${shownWidth(photo, REEL_HEIGHT)}px, calc(100vw - 4.5rem))`;
 ---
 
 <div class="reel" data-reel style={`--reel-duration: ${photos.length * SECONDS_PER_PHOTO}s`}>
@@ -25,10 +37,12 @@ const SECONDS_PER_PHOTO = 6;
                     <Image
                       src={photo.image}
                       alt={isCopy ? '' : photo.alt}
+                      widths={widthsOf(photo)}
+                      sizes={sizesOf(photo)}
                       loading="eager"
                       fetchpriority="low"
                       decoding="async"
-                      style={`--ratio: ${photo.image.width / photo.image.height}`}
+                      style={`--ratio: ${ratioOf(photo)}`}
                     />
                     <figcaption>{photo.caption}</figcaption>
                   </figure>
