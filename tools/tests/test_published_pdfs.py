@@ -6,6 +6,7 @@ its name (`media_kind`), as the metadata check finds it, not only those in publi
 tests/dist/dist-guards.spec.ts check that every PDF the built site serves is a byte-for-byte copy of one checked here.
 """
 
+import hashlib
 import re
 import subprocess
 from pathlib import Path
@@ -27,13 +28,19 @@ from sitetools.privacy import (
     PUBLIC_EMAIL,
     masked_address,
     masked_phone,
+    private_word_offsets,
     private_words,
-    private_words_in,
     private_words_required,
 )
 from sitetools.tree_guard import REPO_ROOT, published_files, shown_path
 
 CV = "public/An_Kai_Chen_Resume.pdf"
+# Lines a published PDF may hold although a private word is in them, each by the SHA-256 of the line as
+# readable_pdf_text gives it, stripped, so this file never spells the word: the TwinWorld factsheet's reference list
+# cites a 2016 paper by its venue. Any other line with a private word still fails.
+ALLOWED_PRIVATE_WORD_LINES = {
+    "public/files/twinworld-factsheet.pdf": frozenset({"533215e8caef763ee0c29dd194aa4356317ee018f868d980ce88b3b816b39908"}),
+}
 # What a browser's tab shows when it opens the CV: the title set by the [[cv]] import's `title` (a wording the agent
 # proposed on 2026-11-17, which Kyle did not object to), not Canva's design name.
 CV_TITLE = "An Kai Chen Resume"
@@ -105,9 +112,18 @@ def pdf_test_ids(paths: list[str]) -> list[str]:
     return [shown_path(path, words) for path in paths]
 
 
-def privacy_problems(pdf: Path) -> list[str]:
+def line_digest(text: str, offset: int) -> str:
+    """The SHA-256 of the stripped line of `text` that holds `offset`."""
+    start = text.rfind("\n", 0, offset) + 1
+    end = text.find("\n", offset)
+    line = text[start:] if end == -1 else text[start:end]
+    return hashlib.sha256(line.strip().encode()).hexdigest()
+
+
+def privacy_problems(pdf: Path, allowed_lines: frozenset[str] = frozenset()) -> list[str]:
     """Every phone number, tel: link, private word, and address but PUBLIC_EMAIL in the PDF's readable text, masked
-    as sitetools.privacy masks them, since CI logs are public."""
+    as sitetools.privacy masks them, since CI logs are public. A private word on a line in `allowed_lines` (by
+    `line_digest`) is not one."""
     text, uris = readable_pdf_text(pdf)
     phones = [text[start:end] for start, end in phone_spans(text)]
     phones += [match.group() for pattern in LINE_SPANNING_PHONE_PATTERNS for match in pattern.finditer(text)]
@@ -121,7 +137,14 @@ def privacy_problems(pdf: Path) -> list[str]:
         if address.lower() != PUBLIC_EMAIL
     ]
     # Each private word by its place in the list, never by its spelling (see sitetools.privacy).
-    problems += private_words_in("\n".join([text, *uris]), private_words())
+    searched = "\n".join([text, *uris])
+    problems += list(
+        dict.fromkeys(
+            label
+            for offset, label in private_word_offsets(searched, private_words())
+            if line_digest(searched, offset) not in allowed_lines
+        )
+    )
     return problems
 
 
@@ -193,7 +216,7 @@ def published_pdf_problems(root: Path, path: str) -> list[str]:
     """privacy_problems for the published PDF at `path` under `root`. A PDF that PyMuPDF cannot open fails the test
     without a traceback, which would print the path and the runner's home folder unmasked into the public CI log."""
     try:
-        return privacy_problems(root / path)
+        return privacy_problems(root / path, ALLOWED_PRIVATE_WORD_LINES.get(path, frozenset()))
     except Exception as error:
         shown = shown_path(path, private_words())
         pytest.fail(f"{shown} does not open as a PDF ({type(error).__name__})", pytrace=False)
@@ -203,6 +226,23 @@ def published_pdf_problems(root: Path, path: str) -> list[str]:
 def test_a_published_pdf_holds_no_phone_and_no_address_but_the_public_one(pdf_index):
     problems = published_pdf_problems(REPO_ROOT, PUBLISHED_PDFS[pdf_index])
     assert problems == []
+
+
+def test_an_allowed_line_lets_only_that_line_hold_a_private_word(tmp_path, monkeypatch):
+    # A made-up stand-in: the private words are never written in this repo.
+    monkeypatch.setenv(PRIVATE_WORDS_ENV, "zorblat")
+    planted = tmp_path / "planted.pdf"
+    document = pymupdf.open()
+    page = document.new_page()
+    page.insert_text((72, 72), "Cited: Zorblat, 2016.", fontsize=12)
+    page.insert_text((72, 96), "Ask Zorblat about it.", fontsize=12)
+    document.save(planted)
+    document.close()
+    text, _uris = readable_pdf_text(planted)
+    cited = line_digest(text, text.index("Cited"))
+    assert privacy_problems(planted) == ["private word 1 of 1"]
+    assert privacy_problems(planted, frozenset({cited})) == ["private word 1 of 1"]
+    assert privacy_problems(planted, frozenset({cited, line_digest(text, text.index("Ask"))})) == []
 
 
 def test_a_published_pdf_that_does_not_open_fails_with_its_path_masked(tmp_path, monkeypatch):
