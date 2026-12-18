@@ -26,7 +26,8 @@ const projects = defineCollection({
       thumbnailAlt: z.string(),
       // cover fills the 16:9 card and crops; contain shows a figure whole (with its labels) on white.
       thumbnailFit: z.enum(['cover', 'contain']).default('cover'),
-      problem: z.string(),
+      // Google's X-Y-Z: what I accomplished, measured how, by doing what. The page's only prose.
+      xyz: z.array(z.string()).min(2).max(4),
       figures: z
         .array(
           z.object({
@@ -77,12 +78,9 @@ const projects = defineCollection({
           photos: z.array(z.object({ image: image(), alt: z.string(), caption: z.string() })).min(2),
         })
         .optional(),
-      hardParts: z.array(z.object({ title: z.string(), body: z.string() })).min(3).max(5),
-      results: z.array(z.object({ label: z.string(), value: z.string(), note: z.string().optional() })),
-      // Charts and screenshots that back up the numbers (leaderboards, sweeps); shown under them.
+      // Charts and screenshots that back up the numbers (leaderboards, sweeps).
       resultImages: z.array(z.object({ image: image(), alt: z.string(), caption: z.string() })).default([]),
       links: z.array(z.object({ label: z.string(), href: z.string() })),
-      disclaimer: z.string().optional(),
     }),
 });
 

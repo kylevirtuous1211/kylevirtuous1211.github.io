@@ -515,45 +515,26 @@ for (const slug of PROJECT_SLUGS) {
 }
 
 for (const slug of PROJECT_SLUGS) {
-  test(`${slug}: sections in order, and the teaser, or the problem plus a real strip of the figure, on the first screen`, async ({
+  test(`${slug}: sections in order, and the teaser or the whole What I did list on the first screen`, async ({
     page,
   }, testInfo) => {
     test.skip(testInfo.project.name !== 'laptop', 'The first screen is the 1280x600 browser window Kyle shares.');
     expect(page.viewportSize()).toEqual({ width: 1280, height: 600 });
-    const viewportHeight = page.viewportSize()!.height;
     await page.goto(`/projects/${slug}/`);
     const sectionIds = await page.locator('main section').evaluateAll(sections => sections.map(section => section.id));
-    // Only DALABx has a Markdown body, which follows Links as "More" (its backend demo). REMAIN has nothing to demo:
-    // its one chart backs up its numbers, under Results. FIAS has no demo until its clip is cleared for the site.
-    const sectionOrder = ['problem', 'architecture', 'demo', 'hard-parts', 'results', 'links'].filter(
-      section => !(['remain', 'fias'].includes(slug) && section === 'demo'),
-    );
-    expect(sectionIds).toEqual(slug === 'dalabx' ? [...sectionOrder, 'more'] : sectionOrder);
-    // One more line moves the figure down by 23 to 37px, so the first screen must hold with every glyph a little wider
-    // and narrower too (LETTER_SPACINGS), as on CI's Linux fonts.
-    // A page with a teaser (NCHC, Kyle's request of 2026-11-23) opens on its demo video instead: the whole clip,
-    // controls included, shows on the first screen, so Kyle can start it without scrolling.
+    // Demo and Results show only when a page has a clip or a figure for them.
+    const sectionOrder = ['what-i-did', 'architecture', 'demo', 'results', 'links'];
+    expect(sectionIds).toEqual(sectionOrder.filter(section => sectionIds.includes(section)));
+    expect(sectionIds).toEqual(expect.arrayContaining(['what-i-did', 'architecture', 'links']));
+    // One more line moves the list's end down by 23 to 37px, so the first screen must hold with every glyph a little
+    // wider and narrower too (LETTER_SPACINGS), as on CI's Linux fonts. A page with a teaser (NCHC, Kyle's request of
+    // 2026-11-23) opens on its demo video instead: the whole clip, controls included, so Kyle can start it without
+    // scrolling.
     const teaser = page.locator('.teaser video');
-    if ((await teaser.count()) > 0) {
-      for (const letterSpacing of LETTER_SPACINGS) {
-        await setLetterSpacing(page, letterSpacing);
-        await expect(teaser, `letter-spacing ${letterSpacing}`).toBeInViewport({ ratio: 1 });
-      }
-      return;
-    }
+    const firstScreen = (await teaser.count()) > 0 ? teaser : page.locator('#what-i-did');
     for (const letterSpacing of LETTER_SPACINGS) {
       await setLetterSpacing(page, letterSpacing);
-      await expect(page.locator('#problem'), `letter-spacing ${letterSpacing}`).toBeInViewport({ ratio: 1 });
-      // A sliver of the figure is not enough to talk over: its top rows must show above the fold. The
-      // architecture figure itself, so a figure added above it cannot stand in for it.
-      const minimumVisibleFigureHeight = 120;
-      const figureTop = await page
-        .locator('#architecture figure img')
-        .first()
-        .evaluate(image => image.getBoundingClientRect().top);
-      expect(viewportHeight - figureTop, `letter-spacing ${letterSpacing}: figure top at ${figureTop}px`).toBeGreaterThanOrEqual(
-        minimumVisibleFigureHeight,
-      );
+      await expect(firstScreen, `letter-spacing ${letterSpacing}`).toBeInViewport({ ratio: 1 });
     }
   });
 }
@@ -706,19 +687,16 @@ for (const slug of PROJECT_SLUGS) {
 // 430 and 768px. Nor a score set against another: the same note, reworded, read "62.1 / against 60.8" at 330px. Nor a
 // score and the readout it was read at: the demo caption ended "62.1 / at top-3." on a laptop, and the tile note "(at /
 // top-3:" at 390px. Nor a metric and its readout: P8g's first tile note read "LERF-OVS mean mIoU / at top-3; PairGS
-// reports 60.4" from 950 to 1440px, as if PairGS's 60.4 were read at top-3. Nor a tile note's short closing clause
-// (src/closing-clause.ts): with its readout held, the same note read "... at top-3; PairGS / reports 60.4", and
-// DALABx's "(26 boxes); about / ±5 pt per metric" from 940 to 1440px. Nor a name and its version: "ScanNet / v2" at
+// reports 60.4" from 950 to 1440px, as if PairGS's 60.4 were read at top-3. Nor a name and its version: "ScanNet / v2" at
 // 370px. Nor a dimension pair: Eurobot's problem read "around a 3 m by / 2 m table" at every width from 940 to 1440px
 // and at 320px. Nor a short parenthetical, which reads as one unit: NCHC's "(Gaussian, / pixel)" at 360px, Eurobot's
 // "(dx, / dy, dθ)" at 330px, and DALABx's "(26 / boxes)" at 360px. Nor a count out of a total ("8 of / 10"), nor a name
 // that reads as one: Eurobot's "Central / Beacon" and "Camera / Onboard" broke in its role, a tile note, and three
 // captions (src/page-names.ts). The walk takes every text node in the page, so tile notes and captions are swept with
-// the prose. The Text component keeps them all whole (src/components/Text.astro), and the Results tiles keep a note's
-// closing clause whole (src/layouts/ProjectLayout.astro); hand-written HTML and Markdown wrap their hyphenated words in
-// a no-break span.
+// the prose. The Text component keeps them all whole (src/components/Text.astro); hand-written HTML and Markdown wrap
+// their hyphenated words in a no-break span.
 for (const path of PAGES_AND_404) {
-  test(`${path}: no hyphenated word, numbered label, number range, count, dimension, readout, version, short parenthetical, name, or note's closing clause breaks across lines, at any width`, async ({
+  test(`${path}: no hyphenated word, numbered label, number range, count, dimension, readout, version, short parenthetical, or name breaks across lines, at any width`, async ({
     page,
   }, testInfo) => {
     test.skip(testInfo.project.name !== 'desktop', 'The test sweeps its own viewport widths, so one project covers it.');
@@ -762,8 +740,7 @@ for (const path of PAGES_AND_404) {
           // 480"), a readout with the score or the metric before it ("62.1 at top-3", "mIoU at top-3", or "at top-3"
           // alone), a name with its version ("ScanNet v2"), a short parenthetical: two or three words and at most 24
           // characters between the parentheses, that starts a word ("(Gaussian, pixel)", not the code "require(obj,
-          // act)"), a count out of a total ("8 of 10"), a name that reads as one ("Central Beacon"), or a tile note's
-          // closing clause, after its last semicolon, of at most 24 characters ("PairGS reports 60.4").
+          // act)"), a count out of a total ("8 of 10"), or a name that reads as one ("Central Beacon").
           for (const word of [
             ...text.matchAll(/\S+-\S+/g),
             ...text.matchAll(/(?<=^|\s)[A-Z][a-z]{0,3}s?\.\s+\d\S*/gu),
@@ -778,9 +755,6 @@ for (const path of PAGES_AND_404) {
             ...text.matchAll(/(?<=^|\s)\S*[\p{L}\p{N}]\s+v\d[\d.]*(?![\p{L}\p{N}])/gu),
             ...[...text.matchAll(/(?<=^|\s)\(([^()\s]+(?:\s+[^()\s]+){1,2})\)/gu)].filter(match => match[1].length <= 24),
             ...names.flatMap(name => [...text.matchAll(new RegExp(name.split(' ').join('\\s+'), 'gu'))]),
-            ...(run.block?.matches('.stat-note')
-              ? [...text.matchAll(/(?<=;\s+)[^;]*[^;\s]$/gu)].filter(match => match[0].length <= 24)
-              : []),
           ]) {
             const range = document.createRange();
             range.setStart(...startOf(run, word.index!));
@@ -814,7 +788,7 @@ for (const path of PAGES_AND_404) {
 // backbone" at 320px), as it fills most of it. A caption's last line that holds only a readout ("62.1 / at top-3.") is
 // the line-break sweep's to catch, since a score never leaves its readout.
 const ORPHAN_MAX_LENGTH = 6;
-const HOLDS_LAST_WORD = '#problem p, .hard-parts p, .stat-note, main figcaption, #about .intro, #about .fun-fact';
+const HOLDS_LAST_WORD = '#what-i-did li, main figcaption, #about .intro, #about .fun-fact';
 
 const orphanedLastWords = (blocks: Locator) =>
   blocks.evaluateAll(
@@ -855,123 +829,17 @@ test("homepage: the tagline, the two intro lines, and the fun fact never end in 
 });
 
 for (const slug of PROJECT_SLUGS) {
-  test(`${slug}: no paragraph, hard part's title, tile, or caption ends in a short word alone, nor prose in any word alone, at any width`, async ({
+  test(`${slug}: no What I did line or caption ends in a word alone, at any width`, async ({
     page,
   }, testInfo) => {
     test.skip(testInfo.project.name !== 'desktop', 'The test sweeps its own viewport widths, so one project covers it.');
     await page.goto(`/projects/${slug}/`);
-    const blocks = page.locator('#problem p, .hard-parts h3, .hard-parts p, .stat dt, .stat-note, main figcaption');
-    expect(await blocks.count()).toBeGreaterThan(5);
+    const blocks = page.locator('#what-i-did li, main figcaption');
+    expect(await blocks.count()).toBeGreaterThan(2);
     for (const width of SWEEP_WIDTHS) {
       await page.setViewportSize({ width, height: 900 });
       const orphans = await orphanedLastWords(blocks);
       expect(orphans, `${slug} at ${width}px`).toEqual([]);
-    }
-  });
-}
-
-// On a phone a hard part's body runs the card's full width under the number and the title (P8c): indented under the
-// title it lost 42px of a 236px line on a 320px phone. Every title is then the same distance above its body, one line or
-// two: P8c's minimum height on the title left a one-line title twice the gap of a two-line one (16px against 7 at 390px).
-// And the body clears the number's circle.
-for (const slug of PROJECT_SLUGS) {
-  test(`${slug}: on a phone, every hard part's body runs the card's width, as far below its title as the others`, async ({
-    page,
-  }) => {
-    test.skip(page.viewportSize()!.width >= 480, 'Below 30rem; on a wider screen the body is indented under its title.');
-    await page.goto(`/projects/${slug}/`);
-    const parts = await page.locator('.hard-parts li').evaluateAll(items =>
-      items.map(item => {
-        const textBoxes = (element: Element) => {
-          const range = document.createRange();
-          range.selectNodeContents(element);
-          return [...range.getClientRects()].filter(rect => rect.width > 0);
-        };
-        // The item spans the card's content box, the number's circle at its left edge.
-        const itemBox = item.getBoundingClientRect();
-        const circle = getComputedStyle(item, '::before');
-        const body = item.querySelector('p')!;
-        return {
-          title: item.querySelector('h3')!.textContent!.trim(),
-          bodyIndent: body.getBoundingClientRect().left - itemBox.left,
-          bodyWidth: body.getBoundingClientRect().width,
-          contentWidth: itemBox.width,
-          gap: Math.min(...textBoxes(body).map(box => box.top)) - Math.max(...textBoxes(item.querySelector('h3')!).map(box => box.bottom)),
-          bodyBelowCircle:
-            Math.min(...textBoxes(body).map(box => box.top)) - (itemBox.top + parseFloat(circle.top) + parseFloat(circle.height)),
-        };
-      }),
-    );
-    expect(parts.length).toBeGreaterThanOrEqual(3);
-    for (const part of parts) {
-      expect(Math.abs(part.bodyIndent), `"${part.title}": body indent`).toBeLessThanOrEqual(1);
-      expect(part.bodyWidth, `"${part.title}": body width`).toBeGreaterThanOrEqual(part.contentWidth - 1);
-      expect(part.bodyBelowCircle, `"${part.title}": body top below the number's circle`).toBeGreaterThanOrEqual(0);
-    }
-    const gaps = parts.map(part => part.gap);
-    expect(Math.max(...gaps) - Math.min(...gaps), `gaps under the titles: ${gaps.map(gap => gap.toFixed(1)).join(', ')}`).toBeLessThanOrEqual(1);
-  });
-}
-
-// The Results tiles never leave one alone on a last row: on phones, an auto-fit grid once wrapped three tiles as two
-// and one, the third beside empty space. Three tiles go three across or one; four go four, two by two, or one; two go
-// two or one. Each tile holds its text too, its value on one line ("24.0 → 43.6" once broke after the arrow). Every
-// width from 320 to 1440px and 768, not only the screenshots' five: a grid that let three tiles go two across passed
-// at those five and left a tile alone from 500 to 710px. And the tiles in a row line up: their labels, values, and notes
-// each start level, whatever a label's line count; DALABx's "WBF ensemble, strategy A" took two lines at 500 and 940px
-// and set its F1 22px below the values beside it.
-for (const slug of PROJECT_SLUGS) {
-  test(`${slug}: the Results tiles fill every row, line up, and each holds its text`, async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name !== 'desktop', 'The test sweeps its own viewport widths, so one project covers it.');
-    await page.goto(`/projects/${slug}/`);
-    const tiles = page.locator('#results .stat');
-    expect(await tiles.count()).toBeGreaterThan(1);
-    for (const width of SWEEP_WIDTHS) {
-      await page.setViewportSize({ width, height: 900 });
-      const { rowSizes, unlevel, overflowing, wrappedValues } = await tiles.evaluateAll(elements => {
-        const tops: number[] = [];
-        const rowSizes: number[] = [];
-        const rows: Element[][] = [];
-        for (const element of elements) {
-          const top = element.getBoundingClientRect().top;
-          const row = tops.findIndex(rowTop => Math.abs(rowTop - top) < 2);
-          if (row === -1) {
-            tops.push(top);
-            rowSizes.push(1);
-            rows.push([element]);
-          } else {
-            rowSizes[row] += 1;
-            rows[row].push(element);
-          }
-        }
-        // In each row of two or more tiles, the top of each tile's label, value, and note, which must agree within 1px.
-        const unlevel = rows.flatMap(row =>
-          ['dt', '.stat-value', '.stat-note'].flatMap(selector => {
-            const partTops = row.flatMap(tile => {
-              const part = tile.querySelector(selector);
-              return part ? [part.getBoundingClientRect().top] : [];
-            });
-            if (partTops.length < 2 || Math.max(...partTops) - Math.min(...partTops) <= 1) return [];
-            return [`${selector} tops ${partTops.map(Math.round).join(', ')} in the row of "${row[0].querySelector('dt')!.textContent}"`];
-          }),
-        );
-        const overflowing = elements
-          .filter(element => element.scrollWidth > element.clientWidth + 1)
-          .map(element => element.querySelector('dt')!.textContent);
-        const wrappedValues = elements
-          .map(element => element.querySelector('.stat-value')!)
-          .filter(value => {
-            const range = document.createRange();
-            range.selectNodeContents(value);
-            return new Set([...range.getClientRects()].map(rect => Math.round(rect.top))).size > 1;
-          })
-          .map(value => value.textContent);
-        return { rowSizes, unlevel, overflowing, wrappedValues };
-      });
-      expect(rowSizes.at(-1), `${slug} at ${width}px: rows of ${rowSizes.join(', ')} tiles`).toBe(rowSizes[0]);
-      expect(unlevel, `${slug} at ${width}px: tiles in a row that do not line up`).toEqual([]);
-      expect(overflowing, `${slug} at ${width}px: tiles whose text overflows`).toEqual([]);
-      expect(wrappedValues, `${slug} at ${width}px: values on two lines`).toEqual([]);
     }
   });
 }

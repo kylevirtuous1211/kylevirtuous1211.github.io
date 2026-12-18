@@ -3,16 +3,9 @@ import { test, expect } from '@playwright/test';
 test('scroll story sections appear in the fixed order', async ({ page }) => {
   await page.goto('/projects/twinworld/');
   const headings = await page.locator('main h2').allInnerTexts();
-  expect(headings.slice(0, 6)).toEqual([
-    '🤔 The problem',
-    '🗺️ Architecture',
-    '🎬 Demo',
-    '🧠 Hard parts & decisions',
-    '📊 Results',
-    '🔗 Links',
-  ]);
+  expect(headings).toEqual(['🎯 What I did', '🗺️ Architecture', '🎬 Demo', '📊 Results', '🔗 Links']);
   const sectionIds = await page.locator('main section').evaluateAll(sections => sections.map(section => section.id));
-  expect(sectionIds).toEqual(['problem', 'architecture', 'demo', 'hard-parts', 'results', 'links']);
+  expect(sectionIds).toEqual(['what-i-did', 'architecture', 'demo', 'results', 'links']);
 });
 
 test('figures that share a row sit side by side on a laptop and stack on a phone', async ({ page }) => {
@@ -55,7 +48,7 @@ test('title block shows the title, badge, period, and role', async ({ page }) =>
   await expect(page.locator('h1')).toContainText('TwinWorld');
   await expect(page.locator('.fact-result')).toContainText('🏅 4th at ECCV 2026 Challenge');
   await expect(page.locator('.project-facts')).toContainText('Summer 2026');
-  await expect(page.locator('.project-facts')).toContainText('Solo entry');
+  await expect(page.locator('.project-facts')).toContainText('Solo entrant.');
   // The way back to the list: the site nav's Projects link above the title (the title block has no back link
   // of its own, to stay short on a laptop) and the link at the bottom of the page.
   await expect(page.locator('.site-nav').getByRole('link', { name: 'Projects', exact: true })).toHaveAttribute(

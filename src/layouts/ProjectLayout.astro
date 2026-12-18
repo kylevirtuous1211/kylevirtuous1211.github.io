@@ -1,6 +1,5 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { render } from 'astro:content';
 import BaseLayout from './BaseLayout.astro';
 import Section from '../components/Section.astro';
 import Figure from '../components/Figure.astro';
@@ -14,7 +13,6 @@ import { hyphenatedWordsApart } from '../hyphenated-words';
 import { keepTitleNamesWhole } from '../title-names';
 import { keepPageNamesWhole } from '../page-names';
 import { keepLastWordWithPrevious } from '../last-word';
-import { keepShortClosingClauseWhole } from '../closing-clause';
 
 interface Props {
   project: CollectionEntry<'projects'>;
@@ -22,8 +20,6 @@ interface Props {
 
 const { project } = Astro.props;
 const { data } = project;
-const hasMore = Boolean(project.body?.trim());
-const { Content } = await render(project);
 const isExternal = (href: string) => /^https?:\/\//.test(href);
 const hasDemo = data.demos.length > 0 || Boolean(data.collage) || Boolean(data.gallery);
 // The role's lead phrase, its job title up to the first comma, semicolon, or full stop ("Software and AI engineering
@@ -63,9 +59,6 @@ const foundTitleEnd = roleSegments.findIndex(segment => /[.;]$/.test(segment));
 const titleEnd = foundTitleEnd === -1 ? roleSegments.length - 1 : foundTitleEnd;
 const roleTitlePhrases = rolePhraseParts.slice(0, titleEnd);
 const roleDetailPhrases = rolePhraseParts.slice(titleEnd);
-// A lone "I" after a noun stays with it, as Text keeps it with the word after it, so DALABx's note never breaks "a
-// rewrite / I made to mirror the architecture".
-const disclaimer = data.disclaimer?.replace(/(?<=[^\s.,;:!?]) I(?=\s)/gu, ' I');
 // A "Lead: subtitle" title in its two parts, so that it breaks at the colon (styled below).
 const colonIndex = data.title.indexOf(': ');
 // Each part with the names in it kept whole (src/title-names.ts), and its last two words apart when the last is short
@@ -86,17 +79,6 @@ const titlePart = (text: string) => {
 };
 const titleLead = titlePart(colonIndex === -1 ? data.title : data.title.slice(0, colonIndex + 1));
 const titleSubtitle = colonIndex === -1 ? undefined : titlePart(data.title.slice(colonIndex + 2));
-// The column counts that fill every row of Results tiles: those that divide the tile count, up to six across (the CSS
-// has a width for each). The CSS picks the largest that fits, so three tiles go three across or one, never two and a
-// third alone beside empty space, and four go four, two by two, or one.
-const MAX_TILE_COLUMNS = 6;
-const tileColumns = Array.from({ length: MAX_TILE_COLUMNS - 1 }, (_, index) => index + 2).filter(
-  columns => data.results.length % columns === 0,
-);
-
-// A tile's note holds its last word and a short closing clause on one line (src/last-word.ts, src/closing-clause.ts).
-const tileNote = (note: string) => keepLastWordWithPrevious(keepShortClosingClauseWhole(note));
-
 type ProjectFigure = (typeof data.figures)[number];
 const figureRows = data.figures.reduce<ProjectFigure[][]>((rows, figure) => {
   const previousRow = rows.at(-1);
@@ -110,7 +92,7 @@ const figureRows = data.figures.reduce<ProjectFigure[][]>((rows, figure) => {
 const HALF_COLUMN_SIZES = '(min-width: 60rem) 28rem, (min-width: 48rem) calc(50vw - 3rem), calc(100vw - 3rem)';
 ---
 
-<BaseLayout title={`${data.title} | Kyle Chen`} description={data.problem} ogImage={data.thumbnail}>
+<BaseLayout title={`${data.title} | Kyle Chen`} description={data.xyz[0]} ogImage={data.thumbnail}>
   <main class="project">
     <header class="project-header">
       <div class="decor" aria-hidden="true"><span class="sun"></span><span class="boomerang"></span></div>
@@ -190,7 +172,6 @@ const HALF_COLUMN_SIZES = '(min-width: 60rem) 28rem, (min-width: 48rem) calc(50v
           )
         }
       </p>
-      {disclaimer && <p class="disclaimer"><Text text={disclaimer} /></p>}
     </header>
 
     {
@@ -201,8 +182,10 @@ const HALF_COLUMN_SIZES = '(min-width: 60rem) 28rem, (min-width: 48rem) calc(50v
       )
     }
 
-    <Section id="problem" title="🤔 The problem">
-      <p class="problem"><Text text={keepLastWordWithPrevious(data.problem)} /></p>
+    <Section id="what-i-did" title="🎯 What I did">
+      <ul class="xyz">
+        {data.xyz.map(line => <li><Text text={keepLastWordWithPrevious(line)} /></li>)}
+      </ul>
     </Section>
 
     <Section id="architecture" title="🗺️ Architecture">
@@ -235,41 +218,15 @@ const HALF_COLUMN_SIZES = '(min-width: 60rem) 28rem, (min-width: 48rem) calc(50v
       )
     }
 
-    <Section id="hard-parts" title="🧠 Hard parts & decisions">
-      <ol class="hard-parts">
-        {
-          data.hardParts.map(part => (
-            <li>
-              <h3><Text text={part.title} /></h3>
-              <p><Text text={keepLastWordWithPrevious(part.body)} /></p>
-            </li>
-          ))
-        }
-      </ol>
-    </Section>
-
-    <Section id="results" title="📊 Results">
-      <div class="stats-frame">
-        <dl class="stats" data-columns={tileColumns.join(' ')}>
-          {
-            data.results.map(result => (
-              <div class="stat">
-                <dt><Text text={result.label} /></dt>
-                <dd class="stat-value">{result.value}</dd>
-                {result.note && <dd class="stat-note"><Text text={tileNote(result.note)} /></dd>}
-              </div>
-            ))
-          }
-        </dl>
-      </div>
-      {
-        data.resultImages.length > 0 && (
+    {
+      data.resultImages.length > 0 && (
+        <Section id="results" title="📊 Results">
           <div class="result-images">
             {data.resultImages.map(resultImage => <Figure {...resultImage} provenance="original" />)}
           </div>
-        )
-      }
-    </Section>
+        </Section>
+      )
+    }
 
     <Section id="links" title="🔗 Links">
       <ul class="links">
@@ -284,16 +241,6 @@ const HALF_COLUMN_SIZES = '(min-width: 60rem) 28rem, (min-width: 48rem) calc(50v
         }
       </ul>
     </Section>
-
-    {
-      hasMore && (
-        <Section id="more" title="📝 More">
-          <div class="prose">
-            <Content />
-          </div>
-        </Section>
-      )
-    }
 
     <p class="footer-nav"><a href="/#projects">← Back to all projects</a></p>
   </main>
@@ -473,18 +420,6 @@ const HALF_COLUMN_SIZES = '(min-width: 60rem) 28rem, (min-width: 48rem) calc(50v
     display: inline-block;
   }
 
-  /* As wide as the column, like the lines above it, up to a laptop's width (below). A cap of 48rem left Eurobot's
-     one-line note 13px short of wrapping, so text a little wider on another OS would push the architecture figure
-     below the fold; balance keeps a two-line note's lines short and even anyway. */
-  .disclaimer {
-    margin: 0.3rem 0 0;
-    font-size: 0.875rem;
-    line-height: 1.5;
-    color: var(--ink-muted);
-    /* A short note: even lines instead of a last line of one or two words. */
-    text-wrap: balance;
-  }
-
   /* On a tablet or laptop a long title breaks into even lines instead of leaving one word behind. Not on a phone,
      where the title flows around the sun (below), and Chrome balances no line that a float cuts into; there a part's
      short last word stays with the word before it (.title-tail) instead. */
@@ -499,11 +434,6 @@ const HALF_COLUMN_SIZES = '(min-width: 60rem) 28rem, (min-width: 48rem) calc(50v
   @media (min-width: 60rem) {
     .role-phrase {
       display: inline;
-    }
-
-    /* As wide as the lines beside the sun, like the title, so the note keeps the title's right edge. */
-    .disclaimer {
-      max-width: calc(100% - 7.25rem);
     }
   }
 
@@ -561,18 +491,15 @@ const HALF_COLUMN_SIZES = '(min-width: 60rem) 28rem, (min-width: 48rem) calc(50v
     .role-detail {
       max-width: none;
     }
-
-    .disclaimer {
-      margin-top: 0.5rem;
-    }
   }
 
-  .problem {
+  .xyz {
+    display: grid;
+    gap: 0.75rem;
     margin: 0;
+    padding-left: 1.25rem;
     font-size: 1.125rem;
     line-height: 1.55;
-    /* No last line of one short word (NCHC's "ships no / code." at 430px), nor of one long word: the problem holds
-       its last word to the one before it (src/last-word.ts). */
     text-wrap: pretty;
   }
 
@@ -599,151 +526,6 @@ const HALF_COLUMN_SIZES = '(min-width: 60rem) 28rem, (min-width: 48rem) calc(50v
     }
   }
 
-  .hard-parts {
-    display: grid;
-    gap: 1rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    counter-reset: hard-part;
-  }
-
-  .hard-parts li {
-    position: relative;
-    padding-left: 2.6rem;
-    counter-increment: hard-part;
-  }
-
-  .hard-parts li::before {
-    content: counter(hard-part);
-    position: absolute;
-    left: 0;
-    top: 0.05rem;
-    width: 1.8rem;
-    height: 1.8rem;
-    border: var(--border);
-    border-radius: 50%;
-    background: var(--highlight);
-    font: 700 0.95rem/1.65rem var(--font-display);
-    text-align: center;
-  }
-
-  .hard-parts h3 {
-    font-size: 1.1rem;
-    margin: 0.2rem 0 0.3rem;
-    /* Even lines, never a last word alone ("Click the splat you / meant" at 320px); no float sits beside a title. */
-    text-wrap: balance;
-  }
-
-  .hard-parts p {
-    margin: 0;
-    /* No body ends in one word on a line of its own (NCHC's second read "... adds nothing to / it." at 390px): it
-       holds its last word to the one before it (src/last-word.ts), as a caption does. */
-    text-wrap: pretty;
-  }
-
-  /* On a phone the body runs the card's full width under the number and the title: indented under the title it lost
-     42px of a 236px line on a 320px phone, so a long hard part ran some 25 lines down a narrow column. The title's first
-     line is centered on the number's circle (whose middle is 0.95rem down; a line is 1.15em tall), so a one-line title
-     ends low enough that its body, at the same distance below as under any title, clears the circle. A minimum height
-     on the title did that too, but left a one-line title twice the gap above its body of a two-line one. */
-  @media (max-width: 30rem) {
-    .hard-parts li {
-      padding-left: 0;
-    }
-
-    .hard-parts h3 {
-      padding-left: 2.6rem;
-      margin-top: calc(0.95rem - 0.575em);
-    }
-  }
-
-  /* The tiles' grid is sized by its own width, not the screen's: as many columns as fit tiles at least 12.5rem wide,
-     but only a count that divides the tiles (data-columns, from the frontmatter), so every row is full. Each width is
-     that many tiles and the gaps between them; a later rule wins, so the largest count that fits is taken. 12.5rem
-     keeps the widest values on one line (NCHC's "−5.2 to +12.7", 161px, and Butterfly's "Overall 2nd", 153px, plus
-     the tile's 31px of padding and border) with room for CI's fonts; at the 8.5rem the grid once allowed, NCHC's value
-     then ("24.0 → 43.6") broke after the arrow. */
-  .stats-frame {
-    container-type: inline-size;
-  }
-
-  .stats {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 0.9rem;
-    margin: 0;
-  }
-
-  @container (min-width: 25.9rem) {
-    .stats[data-columns~='2'] {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-
-  @container (min-width: 39.3rem) {
-    .stats[data-columns~='3'] {
-      grid-template-columns: repeat(3, 1fr);
-    }
-  }
-
-  @container (min-width: 52.7rem) {
-    .stats[data-columns~='4'] {
-      grid-template-columns: repeat(4, 1fr);
-    }
-  }
-
-  @container (min-width: 66.1rem) {
-    .stats[data-columns~='5'] {
-      grid-template-columns: repeat(5, 1fr);
-    }
-  }
-
-  @container (min-width: 79.5rem) {
-    .stats[data-columns~='6'] {
-      grid-template-columns: repeat(6, 1fr);
-    }
-  }
-
-  /* Each tile spans three rows of the grid, one each for its label, value, and note, and shares them with the tiles
-     beside it (a subgrid with no gaps of its own), so a label that wraps moves every value in its row down, not its own
-     alone: DALABx's "WBF ensemble, strategy A" took two lines at 500 and 940px and set its F1 22px below the other
-     values. */
-  .stat {
-    display: grid;
-    grid-row: span 3;
-    grid-template-rows: subgrid;
-    row-gap: 0;
-    padding: 0.7rem 0.85rem;
-    border: var(--border);
-    border-radius: var(--radius);
-    background: var(--bg);
-  }
-
-  .stat dt {
-    font-size: 0.85rem;
-    font-weight: 600;
-    /* A label that wraps breaks into even lines, never a last word alone. */
-    text-wrap: balance;
-  }
-
-  .stat dd {
-    margin: 0;
-  }
-
-  .stat-value {
-    font: 900 1.6rem/1.2 var(--font-display);
-    color: var(--heading);
-  }
-
-  .stat-note {
-    font-size: 0.85rem;
-    line-height: 1.4;
-    /* No note ends in one word on a line of its own: it holds its last word to the one before it (src/last-word.ts),
-       as a caption does. */
-    text-wrap: pretty;
-  }
-
   /* min(100%, ...): on a phone narrower than 18rem plus the page padding (320px wide), a bare 18rem
      column is wider than the page and scrolls it sideways. */
   .result-images {
@@ -751,7 +533,6 @@ const HALF_COLUMN_SIZES = '(min-width: 60rem) 28rem, (min-width: 48rem) calc(50v
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
     gap: 1.5rem;
     align-items: start;
-    margin-top: 1.5rem;
   }
 
   /* An odd last image gets the whole row instead of half of it. */
@@ -784,16 +565,6 @@ const HALF_COLUMN_SIZES = '(min-width: 60rem) 28rem, (min-width: 48rem) calc(50v
 
   .links a:hover {
     background: var(--highlight);
-  }
-
-  .prose :global(p) {
-    margin: 0 0 0.9rem;
-  }
-
-  /* A hyphenated word in Markdown, kept whole as the Text component keeps the rest of the page's: Astro's Markdown
-     processor takes no rehype plugin without another package, so the Markdown wraps each in this span itself. */
-  .prose :global(.no-break) {
-    white-space: nowrap;
   }
 
   .footer-nav {

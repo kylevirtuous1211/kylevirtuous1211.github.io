@@ -9,7 +9,8 @@ interface Props {
   image: ImageMetadata;
   alt: string;
   caption: string;
-  // `redrawn` figures are traced from code; `redrawn-from-reports` ones from written reports only.
+  // `redrawn` figures are traced from code; `redrawn-from-reports` ones from written reports only. Recorded for the
+  // asset tools, not shown on the page.
   provenance: 'original' | 'redrawn' | 'redrawn-from-reports';
   eager?: boolean;
   // How wide the figure shows, for the browser to pick a copy: the column by default.
@@ -24,7 +25,6 @@ const {
   image,
   alt,
   caption,
-  provenance,
   eager = false,
   sizes = '(min-width: 60rem) 56rem, calc(100vw - 3rem)',
   lightboxView = 'detail',
@@ -49,8 +49,6 @@ const widths = [480, 800, 1200, 1600].filter(width => width < image.width).conca
     />
   </a>
   <figcaption>
-    {provenance === 'redrawn' && <span class="provenance-tag">redrawn from code</span>}
-    {provenance === 'redrawn-from-reports' && <span class="provenance-tag">redrawn from reports</span>}
     <Text text={keepLastWordWithPrevious(caption)} />
   </figcaption>
 </figure>
@@ -93,19 +91,5 @@ const widths = [480, 800, 1200, 1600].filter(width => width < image.width).conca
     /* No caption ends with one word on a line of its own: `pretty` keeps most from it, and the caption holds
        its last word to the one before it (src/last-word.ts), since `pretty` leaves a long one alone. */
     text-wrap: pretty;
-  }
-
-  .provenance-tag {
-    display: inline-block;
-    margin-right: 0.4rem;
-    padding: 0 0.45rem;
-    border: 1.5px solid var(--ink);
-    border-radius: 999px;
-    background: var(--highlight);
-    /* Full ink: the caption's muted color on --highlight is 3.93:1, ink is 6.24:1. */
-    color: var(--ink);
-    font-size: 0.75rem;
-    font-weight: 600;
-    vertical-align: 0.1em;
   }
 </style>

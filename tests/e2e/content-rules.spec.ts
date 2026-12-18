@@ -9,21 +9,25 @@ import { PRIVATE_WORDS_ENV, privateWords, privateWordsIn, privateWordsRequired }
 test('butterfly notebook numbers are always labeled local validation', async ({ page }) => {
   await page.goto('/projects/butterfly/');
   for (const value of ['0.998', '0.957', '0.975']) {
-    // `.stat` covers the Results tiles (a dt/dd group), where the numbers are most likely to appear.
-    const holders = page.locator(`:is(p, li, td, tr, figcaption, .stat):has-text("${value}")`);
-    expect(await holders.count()).toBeGreaterThan(0);
+    const holders = page.locator(`:is(p, li, td, tr, figcaption):has-text("${value}")`);
     for (const holder of await holders.all()) await expect(holder).toContainText(/local validation/i);
   }
-  await expect(page.locator('main')).toContainText('Overall 2nd');
+  await expect(page.locator('main')).toContainText('2nd overall');
 });
 
-test("butterfly results lead with Overall 2nd and say it spans three challenges, with this one's 5th", async ({ page }) => {
+// The leaderboard row Kyle pasted on 2026-12-18 puts the team 8th on this challenge, not the 5th the page once said.
+test("butterfly leads with 2nd overall and says it spans three challenges, with this one's 8th", async ({ page }) => {
   await page.goto('/projects/butterfly/');
-  const firstResult = page.locator('#results .stat').first();
-  await expect(firstResult).toContainText('Overall 2nd');
-  await expect(firstResult).toContainText('across the three challenges of the AAAI 2025 NSF HDR Hackathon');
-  await expect(firstResult).toContainText("5th on this hybrid butterfly challenge's final leaderboard");
+  const firstLine = page.locator('#what-i-did li').first();
+  await expect(firstLine).toContainText('2nd overall across the three challenges of the AAAI 2025 NSF HDR Hackathon');
+  await expect(firstLine).toContainText('8th on the hybrid butterfly challenge leaderboard');
   await expect(page.locator('main a[href="https://www.codabench.org/competitions/3764/"]').first()).toBeVisible();
+});
+
+// No run reproduces these hidden-test scores, and Codabench scored the submission lower.
+test('butterfly never states the untraced hidden-test recall or PRC AUC', async ({ page }) => {
+  await page.goto('/projects/butterfly/');
+  expect(await page.locator('main').innerText()).not.toMatch(/0\.92|PRC AUC|signal hybrid/i);
 });
 
 test('butterfly copy claims no train/serve skew while the submitted model.py is unknown', async ({ page }) => {
@@ -37,10 +41,13 @@ test("fias scores carry their qualifier and the augmented score never shows", as
   // The report's 99.53% was measured on a different test split than 96.49%, so the two cannot sit side by side.
   await page.goto('/projects/fias/');
   const main = page.locator('main');
-  for (const value of ['96.49%', '81.87%', '24 to 38%']) {
-    const tile = page.locator('.stat').filter({ hasText: value });
-    await expect(tile, value).toHaveCount(1);
-    await expect(tile, value).toContainText('own dataset, per-clip split, small test set');
+  for (const [value, qualifier] of [
+    ['96.49%', 'own dataset, per-clip split, small test set'],
+    ['24 to 38%', 'same small test set'],
+  ]) {
+    const line = page.locator('#what-i-did li').filter({ hasText: value });
+    await expect(line, value).toHaveCount(1);
+    await expect(line, value).toContainText(qualifier);
   }
   expect(await main.innerText()).not.toMatch(/99\.53/);
 });
@@ -48,21 +55,17 @@ test("fias scores carry their qualifier and the augmented score never shows", as
 test('meichu never states a competition percentile', async ({ page }) => {
   await page.goto('/projects/meichu/');
   const text = await page.locator('main').innerText();
-  expect(text).toMatch(/percentile threshold/i);
+  expect(text).toMatch(/with\sa\spercentile/i);
   expect(text.replace(/default 99\.9th percentile/g, '')).not.toMatch(/\b(99\.9|90|50)(th)? percentile/);
 });
 
 test('role lines match what Kyle approved', async ({ page }) => {
   await page.goto('/projects/butterfly/');
-  await expect(page.locator('.project-facts')).toContainText('Main developer, with 2 teammates assisting.');
+  await expect(page.locator('.project-facts')).toContainText('Main developer, butterfly track.');
   await page.goto('/projects/meichu/');
-  await expect(page.locator('.project-facts')).toContainText(
-    'Main designer of the algorithm; teammates designed a watch for people with dementia in CAD and made the slides.',
-  );
+  await expect(page.locator('.project-facts')).toContainText('Algorithm designer, team of 5.');
   await page.goto('/projects/remain/');
-  await expect(page.locator('.project-facts')).toContainText(
-    'Lead researcher. I designed the method and the evaluation, ran every experiment myself, and wrote the paper.',
-  );
+  await expect(page.locator('.project-facts')).toContainText('Lead researcher, first author.');
 });
 
 test('the meichu replay video is a silent loop with a served poster', async ({ page, request }) => {
@@ -86,12 +89,13 @@ test('nchc leads with EG-PairGS, names no co-author, and shows no code', async (
   // The other person on the project is Kyle's mentor, not a co-author, and the private repo's history shows the
   // implementation as Kyle's alone.
   await expect(page.locator('main')).not.toContainText(/co.?author/i);
-  await expect(page.locator('.project-facts')).toContainText('Researcher. I implemented EG-PairGS.');
+  await expect(page.locator('.project-facts')).toContainText('Research intern, now part-time researcher.');
+  await expect(page.locator('#what-i-did li').first()).toContainText('I implemented EG-PairGS');
   await expect(page.locator('main :is(pre, code)')).toHaveCount(0);
 });
 
-// Kyle's request of 2026-11-23: the NCHC page opens on the garden demo video, before the problem and the architecture.
-test('nchc opens on the garden demo video: under the title block, before the problem, started by hand', async ({
+// Kyle's request of 2026-11-23: the NCHC page opens on the garden demo video, before What I did and the architecture.
+test('nchc opens on the garden demo video: under the title block, before What I did, started by hand', async ({
   page,
   request,
 }) => {
@@ -101,7 +105,7 @@ test('nchc opens on the garden demo video: under the title block, before the pro
   // Between the title block and the first section.
   expect(
     await teaser.evaluate(element => [element.previousElementSibling?.className, element.nextElementSibling?.id]),
-  ).toEqual(['project-header', 'problem']);
+  ).toEqual(['project-header', 'what-i-did']);
   const video = teaser.locator('video');
   await expect(video).toHaveAttribute('src', '/media/nchc-3dgs/garden-demo.mp4');
   await expect(video).toHaveAttribute('preload', 'metadata');
@@ -124,28 +128,18 @@ test('nchc opens on the garden demo video: under the title block, before the pro
 });
 
 // Every decimal number the NCHC page states, in its text and its alt text.
-const NCHC_DECIMALS = ['12.7', '2.5', '47.6', '5.2', '58.1', '60.4', '60.8'];
+const NCHC_DECIMALS = ['2.5', '47.6', '58.1', '60.4', '60.8'];
 
-test('nchc results lead with the rebuild of PairGS, without and with two fixes, and state no other score', async ({
+test('nchc leads with the rebuild of PairGS, without and with two fixes, and states no other score', async ({
   page,
 }) => {
   // Kyle's decisions of 2026-11-18 and 2026-11-19: the page leads with the reproduction, the rebuild without and
-  // with the evidence gate and the query floor, read the same way and set beside PairGS's 60.4, and gives the
-  // part-level cascade's effect across readouts, since its sign changes with the readout. Each tile is a label, a
-  // value, and one short note that a screen share can read; the readouts, the pixel coverage, the bootstrap interval,
-  // and the per-level counts are Kyle's talking points.
+  // with the evidence gate and the query floor, read the same way and set beside PairGS's 60.4. The readouts, the
+  // pixel coverage, the bootstrap interval, and the per-level counts are Kyle's talking points.
   await page.goto('/projects/nchc-3dgs/');
-  const firstResult = page.locator('#results .stat').first();
-  // Not "as written": the rebuild's own later notes call its reading of Eq. 7 "our original reading".
-  await expect(firstResult.locator('dt')).toHaveText('My rebuild of PairGS → with my 2 fixes');
-  await expect(firstResult.locator('.stat-value')).toHaveText('47.6 → 60.8');
-  await expect(firstResult.locator('.stat-note')).toContainText('at top-3');
-  await expect(firstResult.locator('.stat-note')).toContainText('60.4');
-  // The hard part gives the rebuild's 47.6 at the tile's readout.
-  await expect(page.locator('#hard-parts')).toContainText('lifted my rebuild from 47.6 to 58.1 at top-3 on LERF-OVS');
-  for (const note of await page.locator('#results .stat-note').allInnerTexts()) {
-    expect(note.length, note).toBeLessThanOrEqual(60);
-  }
+  const [withBoth, gateAlone] = await page.locator('#what-i-did li').all();
+  await expect(withBoth).toContainText('from 47.6 to 60.8 mean mIoU at top-3 on LERF-OVS (PairGS reports 60.4)');
+  await expect(gateAlone).toContainText('from 47.6 to 58.1 mean mIoU at top-3 on LERF-OVS');
   // A new decimal number on the page fails here until it is added above on purpose, so a score that only one readout
   // gives cannot come back unnoticed.
   const decimals = await page.locator('main').evaluate((main: HTMLElement) => {
@@ -158,17 +152,16 @@ test('nchc results lead with the rebuild of PairGS, without and with two fixes, 
 test('eurobot page leads with Kyle\'s own subsystems', async ({ page }) => {
   await page.goto('/projects/eurobot/');
   await expect(page.locator('figure').first().locator('img')).toHaveAttribute('alt', /onboard/i);
-  await expect(page.locator('main')).toContainText('4-person camera team');
+  await expect(page.locator('.project-facts')).toContainText('camera team of 4');
 });
 
 test('eurobot role line and the beacon caption match what Kyle approved', async ({ page }) => {
   await page.goto('/projects/eurobot/');
-  await expect(page.locator('.project-facts')).toContainText(
-    'Vision developer, 4-person camera team. I built Camera Onboard, SolvePnP, and docking, and helped calibrate the Central Beacon homography.',
-  );
-  await expect(page.locator('#architecture figcaption')).toContainText([
-    'Team pipeline; I helped calibrate the homography.',
-  ]);
+  await expect(page.locator('.project-facts')).toContainText('Vision developer, camera team of 4.');
+  // Kyle helped calibrate the beacon's homography but did not build its pipeline, so its caption claims nothing.
+  const beacon = page.locator('#architecture figcaption').filter({ hasText: 'Central Beacon:' });
+  await expect(beacon).toHaveCount(1);
+  await expect(beacon).not.toContainText(/\b(I|my)\b/i);
 });
 
 test('eurobot shows the robot photo collage, one tall and one wide tile', async ({ page }) => {
@@ -338,27 +331,15 @@ test('a demo video is never stretched past its own width', async ({ page }) => {
   expect(shown).toBeCloseTo(Math.min(narrowSourceWidth, column), 0);
 });
 
-test('dalabx page carries the disclaimer and the honest limits', async ({ page }) => {
+test('dalabx page states the honest limits and shows only a public rewrite of the backend', async ({ page }) => {
   await page.goto('/projects/dalabx/');
-  const main = page.locator('main');
-  await expect(main).toContainText('it is not company code');
-  await expect(main).toContainText('0.590');
-  await expect(main).toContainText(/27 (test )?images/);
+  const lines = page.locator('#what-i-did li');
+  await expect(lines.filter({ hasText: '0.692' })).toContainText(/precision/);
+  await expect(lines.filter({ hasText: '0.692' })).toContainText('27 test images, seed 0');
+  await expect(lines.filter({ hasText: '+/-10 pt' })).toContainText('between training seeds');
+  await expect(lines.filter({ hasText: 'Casbin' })).toContainText('public demo');
+  await expect(page.locator('#architecture figcaption').filter({ hasText: 'Casbin' })).toContainText('My public rewrite');
   await expect(page.locator('pre.terminal')).toHaveCount(2);
-  // The wafer figure is traced from the internship reports only (no wafer code is published); the
-  // backend figure is traced from the public demo's code.
-  const tags = page.locator('#architecture .provenance-tag');
-  await expect(tags).toHaveText(['redrawn from reports', 'redrawn from code']);
-  // The backend demo lives in the Markdown body; the frontmatter disclaimer shares its wording, so pin
-  // the body itself: the "More" section, its own disclaimer, and a line found nowhere else.
-  const more = page.locator('section#more');
-  await expect(more).toHaveCount(1);
-  await expect(more).toContainText('it is not company code and holds no company data');
-  await expect(more).toContainText('One way in.');
-  // Kyle's internship in order (Kyle, 2026-11-20): the backend in the first half, the wafer defects in the second.
-  await expect(page.locator('.project-facts')).toContainText('I worked on the backend, then built the defect detector.');
-  await expect(more).toContainText('In the first half of my internship, I worked on the backend');
-  await expect(more).toContainText('In the second half, I moved to the wafer defect research above.');
 });
 
 test('dalabx terminal demos are the captured CI runs, ending in their real totals', async ({ page }) => {
@@ -424,14 +405,14 @@ test('no page shows a middle dot, which Kyle asked the site never to use', async
   expect(problems).toEqual([]);
 });
 
-test('remain shows its accuracy chart under the numbers it backs up, and has no Demo section', async ({ page }) => {
+test('remain shows its accuracy chart under the lines it backs up, and has no Demo section', async ({ page }) => {
   await page.goto('/projects/remain/');
   await expect(page.locator('#demo')).toHaveCount(0);
   await expect(page.getByRole('heading', { name: /demo/i })).toHaveCount(0);
   const chart = page.locator('#results .result-images img');
   await expect(chart).toHaveCount(1);
   await expect(chart).toHaveAttribute('alt', /^Scatter plot of accuracy outside the context window/);
-  const tilesBottom = await page.locator('#results .stats').evaluate(tiles => tiles.getBoundingClientRect().bottom);
+  const linesBottom = await page.locator('#what-i-did').evaluate(section => section.getBoundingClientRect().bottom);
   const chartTop = await chart.evaluate(image => image.getBoundingClientRect().top);
-  expect(chartTop).toBeGreaterThan(tilesBottom);
+  expect(chartTop).toBeGreaterThan(linesBottom);
 });

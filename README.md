@@ -2,7 +2,7 @@
 
 Source for https://kylevirtuous1211.github.io, the site I walk through in interviews.
 It has a short homepage and eight project pages: REMAIN, my research project on remembering past the context in streaming egocentric video, the ECCV 2026 TwinWorld Challenge, Eurobot 2026 robot vision, a wafer defect detector from my DALABx internship, 3D Gaussian splatting at NCHC, the Meichu Hackathon dementia trajectory model, the AAAI hybrid butterfly classifier, and FIAS, an explainable fitness feedback system.
-Every project page tells the same story in the same order: the problem, the architecture, a demo where there is one, the hard parts and decisions, the results, and links.
+Every project page tells the same story in the same order: two to four Google X-Y-Z lines on what I did, the architecture, a demo where there is one, result images where there are any, and links.
 
 ## Stack
 
