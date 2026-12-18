@@ -234,7 +234,7 @@ test('neighboring photos in the reel never lean the same way, where the loop sta
   expect(sameWay, `tilts ${angles.map(angle => angle.toFixed(1)).join(', ')}`).toEqual([]);
 });
 
-test('the photo reel stops on hover, on keyboard focus with a visible ring, and with its button, but not after a click', async ({ page }) => {
+test('the photo reel stops on hover and on keyboard focus with a visible ring, but not after a click', async ({ page }) => {
   await page.goto('/');
   const reel = page.locator('[data-reel]');
   const viewport = reel.locator('.viewport');
@@ -253,35 +253,26 @@ test('the photo reel stops on hover, on keyboard focus with a visible ring, and 
   await page.mouse.move(0, 0);
   expect(await playState()).toBe('running');
 
-  await reel.getByRole('button', { name: 'Pause photos' }).click();
-  await expect(reel.getByRole('button', { name: 'Play photos' })).toBeVisible();
-  await page.mouse.move(0, 0);
-  expect(await playState()).toBe('paused');
-
-  // Paused, the frames hold still, so the ring is the only difference between the two shots.
+  await page.keyboard.press('Tab');
   await page.keyboard.press('Shift+Tab');
   await expect(viewport).toBeFocused();
   expect(await viewport.evaluate(element => element.matches(':focus-visible'))).toBe(true);
+  expect(await playState()).toBe('paused');
+
+  // Hovered too, the frames hold still once focus leaves, so the ring is the only difference between the two shots.
+  await viewport.hover();
   const box = (await viewport.boundingBox())!;
   const around = { x: box.x - 6, y: box.y - 6, width: box.width + 12, height: box.height + 12 };
   const focused = await page.screenshot({ clip: around });
   await viewport.evaluate(element => (element as HTMLElement).blur());
   const unfocused = await page.screenshot({ clip: around });
   expect(focused.equals(unfocused), 'the focus ring shows').toBe(false);
-
-  await reel.getByRole('button', { name: 'Play photos' }).click();
-  await page.mouse.move(0, 0);
-  expect(await playState()).toBe('running');
-  await page.keyboard.press('Shift+Tab');
-  await expect(viewport).toBeFocused();
-  expect(await playState()).toBe('paused');
 });
 
 const expectStillReel = async (page: Page) => {
   const reel = page.locator('[data-reel]');
   expect(await reel.locator('.track').evaluate(element => getComputedStyle(element).animationName)).toBe('none');
   await expect(reel.locator('.strip').nth(1)).toBeHidden();
-  await expect(reel.getByRole('button')).toBeHidden();
   await expect(reel.locator('.hint')).toBeVisible();
   const viewport = reel.locator('.viewport');
   const scroll = await viewport.evaluate(element => ({
@@ -302,7 +293,7 @@ test('with reduced motion the photo reel stands still, one row to scroll by hand
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
-  test('the photo reel stands still, since only the script gives it a button to stop it', async ({ page }) => {
+  test('the photo reel stands still, one row to scroll by hand', async ({ page }) => {
     await page.goto('/');
     await expectStillReel(page);
   });
@@ -311,7 +302,9 @@ test.describe('without JavaScript', () => {
 test('every reel photo keeps its shape and fits the screen, its caption under it on at most two lines, at any width', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop', 'The test sweeps its own viewport widths, so one project covers it.');
   await page.goto('/');
-  await page.getByRole('button', { name: 'Pause photos' }).click();
+  await page.locator('#moments .track').evaluate(element => {
+    (element as HTMLElement).style.animationPlayState = 'paused';
+  });
   const cards = page.locator('#moments .strip').first().locator('.polaroid');
   await expect(cards).toHaveCount(12);
   for (let width = 320; width <= 1440; width += 40) {
