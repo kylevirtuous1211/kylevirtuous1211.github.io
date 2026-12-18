@@ -47,7 +47,7 @@ test('title block shows the title, badge, period, and role', async ({ page }) =>
   await expect(page).toHaveTitle(/TwinWorld/);
   await expect(page.locator('h1')).toContainText('TwinWorld');
   await expect(page.locator('.fact-result')).toContainText('🏅 4th, ECCV 2026 TwinWorld');
-  await expect(page.locator('.project-facts')).toContainText('Summer 2026');
+  await expect(page.locator('.project-facts')).toContainText('September 2026');
   await expect(page.locator('.project-facts')).toContainText('Solo entrant.');
   // The way back to the list: the site nav's Projects link above the title (the title block has no back link
   // of its own, to stay short on a laptop) and the link at the bottom of the page.

@@ -3,7 +3,7 @@ title: ECCV 2026 TwinWorld Challenge
 emoji: 🏛️
 cardTitle: 3D city from drone photos
 badge: 🏅 4th, ECCV 2026 TwinWorld
-period: Summer 2026
+period: September 2026
 role: "Solo entrant."
 order: 3
 xyz:
