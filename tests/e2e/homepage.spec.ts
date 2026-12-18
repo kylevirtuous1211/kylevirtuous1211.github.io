@@ -3,6 +3,7 @@ import { test, expect, type Page } from '@playwright/test';
 test('footer links are exact', async ({ page }) => {
   await page.goto('/');
   const footer = page.locator('footer');
+  await expect(page.locator('a[href*="instagram.com"]')).toHaveCount(0);
   await expect(footer.getByRole('link', { name: /linkedin/i })).toHaveAttribute('href', 'https://www.linkedin.com/in/kyle-chen-64aa7b276/');
   await expect(footer.getByRole('link', { name: /email|gmail/i })).toHaveAttribute('href', 'mailto:kylechen.ankai@gmail.com');
   await expect(footer.getByRole('link', { name: /github/i })).toHaveAttribute('href', 'https://github.com/kylevirtuous1211');
